@@ -8,6 +8,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
       - run: python -m compileall -q .
-      - run: python -m unittest test_preflight test_action_plan test_execution_receipt test_context_values
+      - run: python -m unittest test_runtime_settings test_preflight test_action_plan test_execution_receipt test_context_values
       - run: python tools/check_public_tree.py

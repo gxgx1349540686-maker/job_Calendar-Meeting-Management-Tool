@@ -1,3 +1,4 @@
+from runtime_settings import section
 """Fifteen-minute, three-attempt approvals with administrator-chosen defaults."""
 from message_templates import render as _message
 import json
@@ -22,7 +23,7 @@ def default_result(value):
 
 def track(db,source,recipient,name,question,default,reference,*,sent=False,current=None):
     initialize(db);default=default_result(default) if default is not None else {'决定':'待定','说明':_message('approval_jobs.default_result_01'),'未指定默认':True};t=current or now()
-    with db:db.execute('INSERT OR IGNORE INTO approval_jobs(source,recipient,name,question,default_result,reference,attempts,next_at,state) VALUES(?,?,?,?,?,?,?,?,?)',(source,recipient,name,question,json.dumps(default,ensure_ascii=False),json.dumps(reference,ensure_ascii=False),1 if sent else 0,(t+timedelta(minutes=15) if sent else t).isoformat(),'待回复' if sent else '待发送'))
+    with db:db.execute('INSERT OR IGNORE INTO approval_jobs(source,recipient,name,question,default_result,reference,attempts,next_at,state) VALUES(?,?,?,?,?,?,?,?,?)',(source,recipient,name,question,json.dumps(default,ensure_ascii=False),json.dumps(reference,ensure_ascii=False),1 if sent else 0,(t+timedelta(minutes=section('inquiries')['interval_minutes']) if sent else t).isoformat(),'待回复' if sent else '待发送'))
     return db.execute('SELECT id FROM approval_jobs WHERE source=? AND recipient=?',(source,recipient)).fetchone()[0]
 
 def finish(db,source):
@@ -37,7 +38,7 @@ def manage(db,uid,number,operation):
     if row[0] not in ('待回复','待发送','暂停'):return '该核对当前为'+row[0]+'，未改变或重复发送。'
     state={'暂停':'暂停','取消':'取消','恢复':'待回复' if row[1] else '待发送'}.get(operation)
     if not state:return '不支持的任务操作。'
-    with db:db.execute('UPDATE approval_jobs SET state=?,next_at=? WHERE id=?',(state,(now()+timedelta(minutes=15)).isoformat(),number))
+    with db:db.execute('UPDATE approval_jobs SET state=?,next_at=? WHERE id=?',(state,(now()+timedelta(minutes=section('inquiries')['interval_minutes'])).isoformat(),number))
     return '委托核对已'+operation+'；其他任务不受影响。'
 
 def question_text(n,name,question,default,attempt):
@@ -136,7 +137,7 @@ async def tick(workflow,bot,current=None):
             else:
                 response=await asyncio.to_thread(workflow.ledgers['运营'].cli,['message','aibot','send','--json',json.dumps(payload,ensure_ascii=False)])
             if response.get('success') is not True:raise RuntimeError('未获发送成功回执')
-            with db:db.execute("UPDATE approval_jobs SET attempts=?,next_at=?,state='待回复' WHERE id=? AND state='发送结果待核对'",(attempts+1,(t+timedelta(minutes=15)).isoformat(),n))
+            with db:db.execute("UPDATE approval_jobs SET attempts=?,next_at=?,state='待回复' WHERE id=? AND state='发送结果待核对'",(attempts+1,(t+timedelta(minutes=section('inquiries')['interval_minutes'])).isoformat(),n))
         except Exception as error:
             with db:db.execute("UPDATE approval_jobs SET state='联系失败，待管理员' WHERE id=?",(n,))
             await bot.send_message(ADMIN,{'msgtype':'markdown','markdown':{'content':_message('approval_jobs.tick_04', p0=f'{n}', p1=f'{str(error)}')}})

@@ -49,3 +49,5 @@ python tools/check_public_tree.py
 ## 设计与参数适配
 
 阅读 [CONFIGURATION.md](CONFIGURATION.md) 了解设计分层、参数含义和当前边界。复制 `runtime.example.json` 为 `runtime.local.json`，修改后重启。后台任务全部默认关闭。会议名称、议题时长与负责人、工作日和排期窗口、人员冲突范围、报告接收角色已有执行代码读取；别名、任意审批链和部分历史定时仍在迁移，详见配置文档。
+
+本次配置更新：普通征集周期、群提醒星期、新部署提醒时间、询问间隔、会议默认时长及两级审批接收人已有对应执行代码。审批级数仍固定，非法修改会在启动前拒绝。详细限制见 CONFIGURATION.md。

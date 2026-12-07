@@ -1,3 +1,4 @@
+from runtime_settings import section
 from runtime_settings import role,section
 """Persistent source synchronization and authorized operations notifications."""
 from message_templates import render as _message
@@ -143,7 +144,7 @@ async def tick(workflow,bot,current):
     from datetime import datetime
     for key,recipient,question,started,attempts in db.execute("SELECT r.id,r.recipient,r.question,t.started,t.attempts FROM operations_requests r JOIN operations_request_timers t ON r.id=t.id WHERE r.state='待回复'").fetchall():
         elapsed=(current-datetime.fromisoformat(started)).total_seconds()/60
-        if elapsed>=45:
+        if elapsed>=section('inquiries')['timeout_minutes']:
             with db:db.execute('UPDATE operations_requests SET state=? WHERE id=?',('超时停止待负责人指示',key))
             continue
         if attempts<3 and elapsed>=15*attempts:

@@ -1,3 +1,4 @@
+from runtime_settings import section
 """BU collection -> draft schedule -> image -> administrator check. Production policy."""
 from message_templates import render as _message
 import asyncio,hashlib,json,re
@@ -11,9 +12,9 @@ def now():
  return meeting_policy.datetime.now(TZ)
 
 def bu_deadline(week,t,source=''):
- sunday=datetime.fromisoformat(week).replace(tzinfo=TZ)-timedelta(days=1)+timedelta(hours=17)
+ sunday=datetime.fromisoformat(week).replace(tzinfo=TZ)-timedelta(days=1)+timedelta(hours=section('external_dependency')['fallback_hour'])
  if str(source).startswith('timer:'):return sunday
- return max(sunday,t+timedelta(minutes=45)) if t>=sunday else sunday
+ return max(sunday,t+timedelta(minutes=section('inquiries')['timeout_minutes'])) if t>=sunday else sunday
 
 def exists(db,name):return bool(db.execute('SELECT 1 FROM sqlite_master WHERE name=?',(name,)).fetchone())
 
@@ -88,14 +89,20 @@ async def advance(workflow,week,t):
  g,state,bu,attempts,next_at,deadline=row
  if state=='可排期':await build(workflow,week);return
  if state!='等待BU':return
+ if not section('external_dependency')['enabled']:
+  with db:db.execute("UPDATE preview_flows SET result='外部排期依赖未启用；请管理员确认本次范围，不自动忽略外部安排。' WHERE week=?",(week,))
+  return
  if bu_confirmed(db,week):
   with db:db.execute("UPDATE preview_flows SET state='可排期',bu_state='本周BU已确认' WHERE week=?",(week,))
   await build(workflow,week);return
  if t>=datetime.fromisoformat(deadline):
+  if not section('external_dependency')['fallback_enabled']:
+   with db:db.execute("UPDATE preview_flows SET result='外部资料超时，自动回退未授权，等待管理员处理。' WHERE week=?",(week,))
+   return
   with db:db.execute("UPDATE preview_flows SET state='可排期',bu_state='超时默认无BU' WHERE week=? AND state='等待BU'",(week,))
   log(db,week,g,'按既定超时默认继续',{'依据':'周日17:00未收到有效本周资料，且未暂停；按既定默认先排示例城市','非管理员本人确认':True})
   await build(workflow,week);return
- if attempts>=3 or t<datetime.fromisoformat(next_at):return
+ if attempts>=section('collection_schedule')['attempts'] or t<datetime.fromisoformat(next_at):return
  text=_message('schedule_preview_flow.advance_01', p0=str(attempts + 1), p1=week)
  from multi_meetings import submissions
  from meeting_query_reply import records_reply
@@ -103,7 +110,7 @@ async def advance(workflow,week,t):
  if local:text+=_message('schedule_preview_flow.advance_02', p0=records_reply(week, local))
  ok=await send(workflow,week,g,'bu-'+str(attempts),text)
  with db:
-  if ok:db.execute("UPDATE preview_flows SET attempts=?,next_at=?,result=? WHERE week=? AND state='等待BU'",(attempts+1,(t+timedelta(minutes=15)).isoformat(),'已询问'+week+'当周BU安排，等待回复；尚未生成排期图。',week))
+  if ok:db.execute("UPDATE preview_flows SET attempts=?,next_at=?,result=? WHERE week=? AND state='等待BU'",(attempts+1,(t+timedelta(minutes=section('inquiries')['interval_minutes'])).isoformat(),'已询问'+week+'当周BU安排，等待回复；尚未生成排期图。',week))
   else:db.execute("UPDATE preview_flows SET state='BU询问发送待核对',result='BU询问未获确定发送回执，已停止自动重发；排期尚未执行。' WHERE week=?",(week,))
 
 async def tick(workflow,current=None):
@@ -115,7 +122,7 @@ async def tick(workflow,current=None):
  for week, in db.execute("SELECT week FROM preview_flows WHERE state='生成中'").fetchall():
   if week not in RUNNING:
    with db:db.execute("UPDATE preview_flows SET state='生成结果待核查',result='上次生成中断，需核查排期及发送回执；未盲目重复执行。' WHERE week=?",(week,))
- if t.weekday()==6 and (t.hour,t.minute)>=(14,0):
+ if section('external_dependency')['enabled'] and t.weekday()==section('external_dependency')['weekday'] and (t.hour,t.minute)>=(section('external_dependency')['hour'],section('external_dependency')['minute']):
   week=(t.date()+timedelta(days=1)).isoformat()
   paused=exists(db,'bu_admin_decisions') and db.execute("SELECT 1 FROM bu_admin_decisions WHERE week=? AND action='暂停排布'",(week,)).fetchone()
   if paused:return

@@ -1,9 +1,10 @@
+from runtime_settings import section
 from runtime_settings import topic
 import json
 import re
 from datetime import datetime, time, timedelta
 
-PILOT_WEEK = '2026-11-16'
+
 from organization import settings
 PEOPLE = settings().get('inquiry_recipients', {})
 
@@ -81,23 +82,23 @@ def submission(db, uid, answer):
 
 async def dispatch(db, bot, admin, current):
     today = current.date()
-    if today.weekday() not in (4, 5, 6):
+    cfg=section('collection_schedule')
+    if today.weekday() not in cfg['weekdays']:
         return
     monday = today + timedelta(days=7-today.weekday())
     week = monday.isoformat()
-    pilot = week == PILOT_WEEK
-    cutoff_day = monday - timedelta(days=1 if pilot else 3)
-    cutoff = datetime.combine(cutoff_day, time(15,50) if pilot else time(14), current.tzinfo)
+    cutoff_day = monday - timedelta(days=cfg['days_before_target'])
+    cutoff = datetime.combine(cutoff_day, time(cfg['hour'],cfg['minute']), current.tzinfo)
     if current < cutoff:
         return
-    interval = timedelta(minutes=15)
-    limit = 3  # Initial inquiry plus two follow-ups.
+    interval = timedelta(minutes=cfg['interval_minutes'])
+    limit = cfg['attempts']  # Initial inquiry plus two follow-ups.
     with db:
         db.executemany("""INSERT OR IGNORE INTO meeting_collection(week,topic,userid,next_at)
             VALUES(?,?,?,?)""", [(week, topic, uid, cutoff.isoformat()) for topic,uid in recipients(db).items()])
         pending = db.execute("""SELECT 1 FROM meeting_collection WHERE week=? AND topic!='BU'
             AND (result IS NULL OR result='需要开会')""", (week,)).fetchone()
-        if current.weekday()==6 and current.hour>=14:
+        if section('external_dependency')['enabled'] and current.weekday()==section('external_dependency')['weekday'] and current.hour>=section('external_dependency')['hour']:
             db.execute("""INSERT OR IGNORE INTO meeting_collection(week,topic,userid,next_at)
                 VALUES(?,'BU',?,?)""", (week,admin,current.isoformat()))
     rows = db.execute("""SELECT topic,userid,attempts FROM meeting_collection

@@ -7,19 +7,23 @@
       ],
       "minimum_minutes": 60,
       "minutes_per_agenda": 20,
-      "owner": ""
+      "owner": "",
+      "duration_minutes": 60
     },
     "hr": {
       "name": "人员协调会",
-      "aliases": []
+      "aliases": [],
+      "duration_minutes": 60
     },
     "operations": {
       "name": "运营协调会",
-      "aliases": []
+      "aliases": [],
+      "duration_minutes": 60
     },
     "collection": {
       "name": "进度协调会",
-      "aliases": []
+      "aliases": [],
+      "duration_minutes": 60
     }
   },
   "planning": {
@@ -45,7 +49,8 @@
     "max_duration_minutes": 480,
     "priority_people": [],
     "conflict_scope": "all",
-    "external_required_people": {}
+    "external_required_people": {},
+    "default_duration_minutes": 60
   },
   "roles": {
     "report_leader": ""
@@ -73,7 +78,12 @@
   "external_dependency": {
     "enabled": false,
     "fallback_enabled": false,
-    "description": "可选外部排期材料，不限定具体组织或BU"
+    "description": "可选外部排期材料，不限定具体组织或BU",
+    "weekday": 6,
+    "hour": 14,
+    "minute": 0,
+    "fallback_hour": 17,
+    "grace_minutes": 45
   },
   "reports": {
     "current_week": {
@@ -86,5 +96,45 @@
       "hour": 10,
       "minute": 0
     }
+  },
+  "collection_schedule": {
+    "weekdays": [
+      4,
+      5,
+      6
+    ],
+    "days_before_target": 3,
+    "hour": 14,
+    "minute": 0,
+    "interval_minutes": 15,
+    "attempts": 3
+  },
+  "registration_schedule": {
+    "weekdays": [
+      3,
+      4
+    ],
+    "hour": 9,
+    "minute": 0
+  },
+  "inquiries": {
+    "interval_minutes": 15,
+    "timeout_minutes": 45
+  },
+  "approval": {
+    "stages": [
+      {
+        "key": "部门领导",
+        "label": "初审人",
+        "user_id": "",
+        "name": ""
+      },
+      {
+        "key": "组织负责人",
+        "label": "终审人",
+        "user_id": "",
+        "name": ""
+      }
+    ]
   }
 }

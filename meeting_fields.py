@@ -1,15 +1,12 @@
+from runtime_settings import section,meeting_key
 from runtime_settings import topic
 import re
 from datetime import date,timedelta
 
 def default_duration(title):
-    from agent_capabilities import rules
-    durations=rules()['collection']['duration_minutes']
-    if topic('hr') in title:return durations[topic('hr')]
-    if '收缴' in title:return durations[topic('collection')]
-    if '竞聘' in title:return durations['竞聘会']
-    if any(x in title for x in ('店长月会','店长月度会')):return durations['店长月会']
-    return durations['普通会议']
+    from runtime_settings import section,meeting_key
+    key=meeting_key(title)
+    return section('meetings')[key]['duration_minutes'] if key else section('planning')['default_duration_minutes']
 
 def normalize(fields,week):
     f=dict(fields);raw=str(f.get('固定时间') or f.get('预期开会时间') or '')
@@ -37,7 +34,7 @@ def normalize(fields,week):
     explicit=re.search(r'(\d+)\s*分钟',str(f.get('预计时长','')))
     if explicit and not f.get('时长分钟'):f['时长分钟']=int(explicit[1])
     if not f.get('时长分钟'):
-        f['时长分钟']=max(60,len(f.get('议题',[]))*20) if '业务决策' in (f.get('名称') or f.get('会议名称','')) and isinstance(f.get('议题'),list) else default_duration(f.get('名称') or f.get('会议名称',''));f['时长来源']='未回复时采用默认规则'
+        f['时长分钟']=max(section('meetings')['decision']['minimum_minutes'],len(f.get('议题',[]))*section('meetings')['decision']['minutes_per_agenda']) if meeting_key(f.get('名称') or f.get('会议名称',''))=='decision' and isinstance(f.get('议题'),list) else default_duration(f.get('名称') or f.get('会议名称',''));f['时长来源']='未回复时采用默认规则'
     f['拟用地点']=f.get('拟用地点') or f.get('会议地点') or '待确认'
     return f
 

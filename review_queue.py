@@ -1,3 +1,4 @@
+from runtime_settings import section
 """Prepare department/organization review, requiring verified recipient bindings."""
 from message_templates import render as _message
 import json
@@ -29,6 +30,10 @@ def prepare(db,uid,week):
     if current(db,week):return '当前为终审回改版本，保留原审批；管理员确认新版后仅重送组织负责人，不重送部门领导。'
     db.executescript("""CREATE TABLE IF NOT EXISTS review_recipients(role TEXT PRIMARY KEY,userid TEXT,name TEXT,verified INTEGER DEFAULT 0);
     CREATE TABLE IF NOT EXISTS schedule_review_queue(week TEXT,revision TEXT,role TEXT,recipient TEXT,state TEXT,PRIMARY KEY(week,revision,role));""")
+    for item in section('approval')['stages']:
+        if item.get('user_id') and item.get('name'):
+            db.execute('INSERT OR REPLACE INTO review_recipients VALUES(?,?,?,1)',(item['key'],item['user_id'],item['name']))
+    db.commit()
     row=db.execute('SELECT revision FROM schedule_runs WHERE week=? ORDER BY rowid DESC LIMIT 1',(week,)).fetchone()
     if not row:return '没有排布版本。'
     already=progress(db,week,row[0])

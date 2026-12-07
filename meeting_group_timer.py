@@ -1,3 +1,4 @@
+from runtime_settings import section
 """Weekly meeting registration reminder, configured by the administrator."""
 import re
 import json
@@ -20,9 +21,13 @@ class ReminderSlot:
 
 def initialize(db):
     db.executescript('''CREATE TABLE IF NOT EXISTS meeting_group_timer(id INTEGER PRIMARY KEY CHECK(id=1),send_at TEXT);
-    INSERT OR IGNORE INTO meeting_group_timer VALUES(1,'09:00');
+    
     CREATE TABLE IF NOT EXISTS meeting_registration_dispatch(day TEXT PRIMARY KEY,state TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS meeting_registration_details(day TEXT PRIMARY KEY,week TEXT,planned_at TEXT,attempted_at TEXT,kind TEXT,receipt TEXT,error TEXT);''')
+
+    cfg=section('registration_schedule')
+    db.execute('INSERT OR IGNORE INTO meeting_group_timer VALUES(1,?)',(f"{cfg['hour']:02d}:{cfg['minute']:02d}",))
+    db.commit()
 
 def configure(db,action,send_at=None):
     if action=='设置' and TIME.fullmatch(send_at or ''):
@@ -41,7 +46,8 @@ def slots(db,current):
     if not row or not row[0] or not TIME.fullmatch(row[0]):return t,[]
     monday=t.date()-timedelta(days=t.weekday());week=(monday+timedelta(days=7)).isoformat();deadline=submission_deadline(week)
     hour,minute=map(int,row[0].split(':'));result=[]
-    for offset,kind in [(3,'开场提醒'),(4,'截止提醒')]:
+    for offset in section('registration_schedule')['weekdays']:
+        kind='提报提醒'
         day=monday+timedelta(days=offset);planned=datetime.combine(day,datetime.min.time(),TZ).replace(hour=hour,minute=minute)
         if planned<=t:result.append(ReminderSlot(day.isoformat(),planned,week,deadline,kind))
     return t,result

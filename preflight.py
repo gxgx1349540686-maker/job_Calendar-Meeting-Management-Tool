@@ -23,6 +23,9 @@ def check(root=ROOT):
             errors.append('organization: '+key+' required')
     if 'UNCONFIGURED' in json.dumps(values.get('agent_rules.json',{})):
         errors.append('rules: unresolved organization identifiers')
+    from runtime_settings import settings,validate
+    try: errors.extend(validate(settings()))
+    except (ValueError,KeyError,TypeError,OSError): errors.append('runtime: invalid parameters')
     return errors
 
 if __name__=='__main__':
