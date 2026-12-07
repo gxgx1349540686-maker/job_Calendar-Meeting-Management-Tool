@@ -1,0 +1,90 @@
+{
+  "meetings": {
+    "decision": {
+      "name": "议题讨论会",
+      "aliases": [
+        "决策讨论会"
+      ],
+      "minimum_minutes": 60,
+      "minutes_per_agenda": 20,
+      "owner": ""
+    },
+    "hr": {
+      "name": "人员协调会",
+      "aliases": []
+    },
+    "operations": {
+      "name": "运营协调会",
+      "aliases": []
+    },
+    "collection": {
+      "name": "进度协调会",
+      "aliases": []
+    }
+  },
+  "planning": {
+    "workdays": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "windows": [
+      {
+        "开始": "09:00",
+        "结束": "12:00"
+      },
+      {
+        "开始": "13:00",
+        "结束": "18:00"
+      }
+    ],
+    "latest_end": "18:00",
+    "step_minutes": 10,
+    "max_duration_minutes": 480,
+    "priority_people": [],
+    "conflict_scope": "all",
+    "external_required_people": {}
+  },
+  "roles": {
+    "report_leader": ""
+  },
+  "timers": {
+    "external_dependency": false,
+    "external_fallback": false,
+    "group_registration": false,
+    "agenda_collection": false,
+    "approval_jobs": false,
+    "calendar_sync": false,
+    "meeting_collection": false,
+    "task_recovery": false,
+    "late_submission": false,
+    "duplicate_checks": false,
+    "post_publication": false
+  },
+  "policy": {
+    "utc_offset_hours": 8,
+    "cycle_weekday": 3,
+    "cycle_hour": 9,
+    "deadline_days_before": 3,
+    "deadline_hour": 21
+  },
+  "external_dependency": {
+    "enabled": false,
+    "fallback_enabled": false,
+    "description": "可选外部排期材料，不限定具体组织或BU"
+  },
+  "reports": {
+    "current_week": {
+      "weekday": 3,
+      "hour": 14,
+      "minute": 0
+    },
+    "previous_week": {
+      "weekday": 0,
+      "hour": 10,
+      "minute": 0
+    }
+  }
+}

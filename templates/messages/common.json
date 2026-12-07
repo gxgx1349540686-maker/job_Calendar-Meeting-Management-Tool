@@ -1,0 +1,15 @@
+{
+  "pending": "待确认",
+  "incomplete": "待补充",
+  "unverified": "待核实",
+  "unnamed_meeting": "名称待确认的会议",
+  "published": "正式已公布",
+  "missing_core": "；核心资料仍待补齐",
+  "draft_unpublished": "草稿，尚未正式公布",
+  "waiting_admin": "等待管理员核对",
+  "meeting_information": "会议信息",
+  "week_suffix": "当周",
+  "unpublished": "尚未正式公布",
+  "unspecified": "未填写",
+  "unrecorded": "未登记"
+}

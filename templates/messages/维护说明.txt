@@ -1,0 +1,1279 @@
+默认消息维护说明｜2026-12-01.6
+默认文字共25个JSON分组；会议提报TXT和群公告JSON另存。
+中台事项报告正文：operations_report.json；主动查询获取中/失败/已回复提示：operations_query.json。
+定时为周四14:00当周、周一10:00上周，均先获取最新数据；主动查询只回复管理员当前私聊。
+业务判断、权限、定时、依赖及回执由程序和agent_rules控制，修改模板不会自动改变这些规则。
+当前汇总取代旧四分类周报；operations_automation.json旧分类兼容字段不用于当前报告。
+
+类别对应文件：
+T01 会议提报登记通知
+  templates/meeting-registration-notice.txt
+T02 四类会议是否开展询问（四个子模板）
+  templates/messages/collection_defaults.json
+  templates/messages/inquiry_drafts.json
+T03 专项询问发出前的管理员预览
+  templates/messages/inquiry_drafts.json
+T04 排期前索取BU安排
+  templates/messages/meeting_intake_control.json
+  templates/messages/schedule_preview_flow.json
+T05 会议地图生成后的管理员整体核对说明
+  templates/messages/meeting_intake_control.json
+  templates/messages/schedule_preview_flow.json
+T06 领导审核正文（部门领导与组织负责人共用）
+  templates/messages/review_message_draft.json
+  templates/messages/review_queue.json
+T07 送审前管理员正文预览
+  templates/messages/review_message_draft.json
+T08 正式会议群图文公告
+  templates/group-message-format.json
+  templates/messages/publication_bundle.json
+T09 业务决策会截止整场核对（有议题／零议题）
+  templates/messages/decision_collection.json
+T10 通用审批、领导催询与转交管理员的共用外壳
+  templates/messages/approval_jobs.json
+T11 参会、时间、条件修改等一般专项核对
+  templates/messages/special_inquiries.json
+T12 审批／专项核对结果回报管理员
+  templates/messages/approval_jobs.json
+  templates/messages/special_inquiries.json
+T13 无默认结果的超时转管理员
+  templates/messages/approval_jobs.json
+T14 迟报待管理员接收核对通知
+  templates/messages/late_submission_delivery.json
+T15 领导修改／取消意见转管理员
+  templates/messages/review_changes.json
+T16 发布后调整申请交管理员核对
+  templates/messages/post_publication.json
+T17 发布后调整的领导抄送
+  templates/messages/sync_journal.json
+T18 企业日程同步未完成的管理员通知
+  templates/messages/publication_calendar.json
+T19 中台事项进展登记提醒
+T20 中台事项报告（周四本周、周一上周、管理员主动查看）
+  templates/messages/operations_automation.json
+  templates/messages/operations_query.json
+  templates/messages/operations_report.json
+T21 中台事项专项：催办、调整、新增及条件核对
+  templates/messages/operations_automation.json
+  templates/messages/operations_followup.json
+T22 事项责任人反馈回报原指示人
+  templates/messages/operations_automation.json
+  templates/messages/operations_followup.json
+T23 中台事项智能表格迁移/切换核对通知
+  templates/messages/operations_migration.json
+T24 会议清单查询和资料确认对话回执
+  templates/messages/meeting_lifecycle.json
+  templates/messages/meeting_query_reply.json
+  templates/messages/meeting_query_scope.json
+T25 企业微信日程邀请字段（平台展示）
+  templates/messages/native_calendar.json
+
+============================================================
+approval_jobs.json
+
+[question_text_01]
+{p0}，您好！管理员委托核对事项{p1}（第{p2}/3次）：
+{p3}
+请回复通过、修改、拒绝或具体意见。每15分钟核对一次，共3次；第三次后再等待15分钟。届时未回复将按管理员指定处理：{p4}。
+参数：p0 = f'{name}'；p1 = f'{n}'；p2 = f'{attempt}'；p3 = f'{question}'；p4 = f"{default['说明']}"
+
+[apply_01]
+业务决策会核对意见已保存，未按默认信息提报，下一步等待管理员明确修订。
+
+[apply_02]
+管理员预设默认：{p0}
+参数：p0 = detail
+
+[apply_03]
+专项核对已结束，决定：{p0}；{p1}。会议尚未自动修改。
+参数：p0 = decision；p1 = detail
+
+[apply_04]
+审批/核对结果：{p0}；{p1}。
+参数：p0 = decision；p1 = detail
+
+[apply_05]
+本版会议排期预览已登记为管理员核对通过；尚未发布会议或预约日程。
+
+[apply_06]
+排期预览核对意见已保存：{p0}；但本版会议调整未记为通过，未发布或预约。
+参数：p0 = detail
+
+[apply_07]
+
+已按管理员预先授权推进：{p0}
+参数：p0 = await run_action(workflow, ADMIN, ref['on_approve_action'], True)
+
+[apply_08]
+事项{p0}｜{p1}
+问题：{p2}
+结果来源：{p3}
+{p4}
+请管理员确定后续业务动作；超时不会拾取默认值冒充联系人本人回复。
+参数：p0 = f'{n}'；p1 = f'{name}'；p2 = f'{question}'；p3 = f'{origin}'；p4 = f'{result}'
+
+[tick_01]
+核对事项{p0}的日程版本已变化，暂停旧问题，请管理员确认后续方向。
+参数：p0 = f'{n}'
+
+[tick_02]
+原核对超时，请决定后续处理：{p0}
+参数：p0 = question
+
+[tick_03]
+事项{p0}默认处理未完成：{p1}；原记录保留，未循环重试。
+参数：p0 = f'{n}'；p1 = f'{type(error).__name__}'
+
+[tick_04]
+事项{p0}未确认发送成功：{p1}；请管理员处理，已停止自动联系。
+参数：p0 = f'{n}'；p1 = f'{str(error)}'
+
+[default_result_01]
+未指定默认，超时停止并转管理员
+
+[default_result_02]
+请管理员明确本次三次未回复后的默认决定和处理说明；系统不会自动猜默认并通过事项
+
+============================================================
+collection_defaults.json
+
+[question_01]
+请确认{p0}当周是否安排{p1}。
+参数：p0 = f'{week}'；p1 = f'{topic}'
+
+[question_02]
+默认会议名称：{p0}
+参数：p0 = p['会议名称']
+
+[question_03]
+默认意向时间：{p0}{p1}{p2}
+参数：p0 = p['意向日期']；p1 = p['意向时段']；p2 = '，在业务决策会后' if p.get('顺序约束') else ''
+
+[question_04]
+默认参会人：{p0}
+参数：p0 = p['必选参会人'] or '待核实'
+
+[question_05]
+默认负责人：{p0}
+参数：p0 = p['负责人']
+
+[question_06]
+默认时长：{p0}分钟
+参数：p0 = str(p['时长分钟'])
+
+[question_07]
+地点：待确认
+
+[question_08]
+请回复“需要开会”或“不开会”；需要调整时直接说明变更，无调整的资料将沿用上述默认信息。无需重复填写完整资料。
+
+[question_09]
+明确需要开展后，按有效默认资料生成或更新待核对会议，可纳入排期地图；管理员资料核对按已授权默认规则处理，不代表领导审批、发布或预约。
+
+[question_10]
+请补充有效议题，每项注明议题内容和提报人；明确开展而无议题时先登记“待补充”并生成待核对会议，可纳入排图；周五截止继续核对实际议题。
+
+[after_decision]
+，在业务决策会后
+
+============================================================
+common.json
+
+[pending]
+待确认
+
+[incomplete]
+待补充
+
+[unverified]
+待核实
+
+[unnamed_meeting]
+名称待确认的会议
+
+[published]
+正式已公布
+
+[missing_core]
+；核心资料仍待补齐
+
+[draft_unpublished]
+草稿，尚未正式公布
+
+[waiting_admin]
+等待管理员核对
+
+[meeting_information]
+会议信息
+
+[week_suffix]
+当周
+
+[unpublished]
+尚未正式公布
+
+[unspecified]
+未填写
+
+[unrecorded]
+未登记
+
+============================================================
+decision_collection.json
+
+[tick_01]
+目标周：{p0}当周
+参数：p0 = week
+
+[tick_02]
+会议名称：示例城市大区业务决策会
+
+[tick_03]
+会议负责人：负责人乙
+
+[tick_04]
+默认参会人：沿用已核实常驻名单
+
+[tick_05]
+默认时间意向：{p0}（可调整）
+参数：p0 = default_time
+
+[tick_06]
+预计时长：{p0}分钟
+参数：p0 = str(max(60, len(agenda) * 20))
+
+[tick_07]
+事项提报人：{p0}
+参数：p0 = person_name(db, a['提报人'])
+
+[tick_08]
+新增参会人：{p0}
+参数：p0 = str(a['新增参会人'])
+
+[tick_09]
+核对要求：请确认会议名称、时间意向、人员及其他核心信息
+
+[tick_10]
+超时处理：按上述默认信息提报，仍待管理员核对，不代表审批或发布通过
+
+[tick_11]
+截至本次核对，尚无事项提报（尚无有效议题）。
+
+[tick_12]
+截止核对：无论此前未回复、表示不开或表示需要开展，请依据当前事项情况重新决定是否开展业务决策会。
+
+[tick_13]
+可以回复不开会，或补充提报事项；每个事项请同时注明事项内容和提报人，不能只写事项内容。
+
+[tick_14]
+开展意向不代表审批、发布或预约；尚未确认开展且无有效议题时不自行建会；已明确开展的会议保留待核对，议题待补充。
+
+[tick_15]
+专项核对类型：业务决策会整场提报信息
+核对对象：负责人乙（会议负责人）
+{p0}
+参数：p0 = question
+
+[tick_16]
+按默认会议信息提报，不视为审批通过
+
+[agenda_item]
+事项{number}：{content}
+
+============================================================
+inquiry_drafts.json
+
+[preview_01]
+该询问已处理，请先核对原发送结果。
+
+[preview_02]
+按指定默认处理：{p0}
+参数：p0 = default['说明']
+
+[preview_03]
+停止并转管理员，不默认开展或通过
+
+[preview_04]
+拟询问：{p0}
+
+{p1}
+
+可直接修改询问措辞，确认后才向对方发送。每15分钟一次、最多三次；未回复{p2}。
+参数：p0 = p['接收人']；p1 = p['问题']；p2 = _message('inquiry_drafts.preview_02', p0=default['说明']) if default else _message('inquiry_drafts.preview_03')
+
+============================================================
+late_submission_delivery.json
+
+[tick_01]
+迟报会议待接收核对｜提报{p0}
+参数：p0 = f'{number}'
+
+[tick_02]
+该会议在提报截止后提交，请管理员决定是否接收、补充资料并纳入排期。
+
+[tick_03]
+本条通知不代表批准、排期或发布；请管理员明确是否接收、拒绝或需补充的资料。
+
+[field_line]
+{label}：{value}
+
+============================================================
+meeting_intake_control.json
+
+[prompt_01]
+请核对{p0}当周以下提报：
+参数：p0 = week
+
+[prompt_02]
+{p0}：时间意向 {p1}；参会人 {p2}；负责人 {p3}；待核对/补充：{p4}
+参数：p0 = str(r['名称'] or '未命名会议')；p1 = str(p.get('预期开会时间') or '待补充')；p2 = str(people)；p3 = str(p.get('负责人') or '待确认')；p4 = '、'.join(missing)
+
+[prompt_03]
+仅确认名称可回复“以上会议名称全部确认”；确认完整资料可回复“以上会议资料确认”，进入待安排。只确认部分请写会议名称。需要调整可直接说明“某会议改为……”；修改会保存到原提报/草稿，不会重新登记。
+
+[prompt_04]
+{p0}：已保存迟报资料，仍待最高管理员决定是否接收并纳入排期。
+参数：p0 = str(r['名称'])
+
+[prompt_05]
+{p0}：尚无有效议题，需补充每项“议题内容＋提报人”；其他合格会议可继续排期。
+参数：p0 = str(r['名称'])
+
+============================================================
+meeting_lifecycle.json
+
+[confirm_01]
+会议资料由管理员核对，本次未修改。
+
+[confirm_02]
+{p0}尚缺：{p1}，未跳过资料核对。
+参数：p0 = name；p1 = '、'.join(missing(p))
+
+[confirm_03]
+未能唯一定位{p0}，请核对会议名称；未改其他会议。
+参数：p0 = name
+
+[confirm_04]
+请说明要确认资料的会议名称。
+
+[confirm_05]
+该周已有正式发布，会议变更须按发布后调整流程处理。
+
+[confirm_06]
+{p0}资料已确认，进入待安排；已同步会议清单。
+{p1}
+参数：p0 = '、'.join((p.get('名称') for _, p in targets))；p1 = result
+
+============================================================
+meeting_query_reply.json
+
+[day_text_01]
+{p0}月{p1}日（周{p2}）
+参数：p0 = f'{day.month}'；p1 = f'{day.day}'；p2 = '一二三四五六日'[day.weekday()]
+
+[record_lines_01]
+会议名称：{p0}
+参数：p0 = str(name)
+
+[record_lines_02]
+会议时间：{p0}
+参数：p0 = timing or '待补充'
+
+[record_lines_03]
+参会人：{p0}
+参数：p0 = str(people or '待补充')
+
+[record_lines_04]
+负责人：{p0}
+参数：p0 = str(owner or '待确认')
+
+[record_lines_05]
+会议地点：{p0}
+参数：p0 = str(place)
+
+[record_lines_06]
+资料待补齐，尚未正式公布
+
+[record_lines_07]
+会议状态：{p0}
+参数：p0 = '正式已公布' if record.get('_formal') else _message('meeting_query_reply.record_lines_06') if not timing or not people else '草稿，尚未正式公布'
+
+[record_lines_08]
+会议状态：待核对，尚未正式公布{p0}
+参数：p0 = '；核心资料仍待补齐' if not timing or not people else ''
+
+[record_lines_09]
+已排入当前预览，尚未正式公布
+
+[record_lines_10]
+等待排入日程，尚未正式公布
+
+[record_lines_11]
+会议状态：待安排，{p0}
+参数：p0 = _message('meeting_query_reply.record_lines_09') if record.get('日期') else _message('meeting_query_reply.record_lines_10')
+
+[record_lines_12]
+会议状态：已撤回，不纳入当前排期
+
+[record_lines_13]
+排期处理说明：{p0}
+参数：p0 = record['排期处理说明']
+
+[record_lines_14]
+会议状态：迟报，尚未纳入排期
+
+[record_lines_15]
+名称确认：已确认
+
+[record_lines_16]
+名称确认：待与提报人确认
+
+[record_lines_17]
+等待管理员决定是否纳入
+
+[record_lines_18]
+核对进度：{p0}
+参数：p0 = _message('meeting_query_reply.record_lines_17') if '迟报' in str(record['阶段']) else '等待管理员核对'
+
+[record_lines_19]
+同步说明：{p0}修改尚未同步
+参数：p0 = '、'.join(dict.fromkeys((fields.get(k, '会议信息') for k in changes)))
+
+[record_lines_20]
+同步说明：{p0}
+参数：p0 = str(record['同步说明'])
+
+[record_lines_21]
+线上参会人：{p0}
+参数：p0 = str(record['线上参会人'])
+
+[record_lines_22]
+备注：{p0}
+参数：p0 = str(record['备注'])
+
+[records_reply_01]
+{p0}年{p1}月{p2}日当周
+参数：p0 = f'{monday.year}'；p1 = f'{monday.month}'；p2 = f'{monday.day}'
+
+[records_reply_02]
+目标周：{p0}
+查询结果：暂无已登记会议
+参数：p0 = label
+
+[records_reply_03]
+目标周：{p0}
+参数：p0 = label
+
+[records_reply_04]
+会议数量：{p0}场
+参数：p0 = f'{len(records)}'
+
+[records_reply_05]
+已有正式日程，未发布会议单独标明
+
+[records_reply_06]
+发布状态：{p0}
+参数：p0 = _message('meeting_query_reply.records_reply_05') if published else '尚未正式公布'
+
+[records_reply_07]
+同步状态：有修改尚未同步到当前日程
+
+============================================================
+meeting_query_scope.json
+
+[intent_heading]
+已收到四个专项核对会议的开展意向：
+
+[intent_heading_partial]
+已收到四个专项核对会议中{count}个会议的开展意向：
+参数：count = 实际统计值或处理阶段；按正文参数名
+
+[intent_line]
+{topic}{person}：{status}
+参数：topic = 实际统计值或处理阶段；按正文参数名；person = 实际统计值或处理阶段；按正文参数名；status = 实际统计值或处理阶段；按正文参数名
+
+[person]
+（{name}）
+参数：name = 实际统计值或处理阶段；按正文参数名
+
+[status_open]
+需要开展
+
+[status_closed]
+不开
+
+[status_changed]
+有调整意见，待补齐资料
+
+[status_pending]
+开展意向待明确
+
+[status_unknown]
+已保存核对记录，开展意向待明确
+
+[registered]
+已有提报，资料见上
+
+[withdrawn]
+曾形成提报，后被管理员撤回；旧开展意向不自动恢复会议
+
+[unregistered]
+尚未形成完整会议提报
+
+[registration]
+；{detail}
+参数：detail = 实际统计值或处理阶段；按正文参数名
+
+[original_reply]
+；原回复：{reply}
+参数：reply = 实际统计值或处理阶段；按正文参数名
+
+[bu_summary]
+BU排期材料：{concrete}场明确会议、{pending}项待定占用；用于排期避让，不计入示例城市会议提报。
+参数：concrete = 实际统计值或处理阶段；按正文参数名；pending = 实际统计值或处理阶段；按正文参数名
+
+============================================================
+native_calendar.json
+
+[prepare_01]
+创建企业微信会议日程需要管理员核对。
+
+[prepare_02]
+没有本周可关联的会议排布，请先确认会议资料。
+
+[prepare_03]
+未定位到本周可创建日程的会议。
+
+[prepare_04]
+{p0}：需明确日期、起止时间和时长，当前未创建。
+参数：p0 = row['名称']
+
+[prepare_05]
+{p0}：需明确真实参会人员名单，未创建日程。未解析：{p1}
+参数：p0 = str(row['名称'])；p1 = '、'.join(unknown)
+
+[prepare_06]
+{p0}：起止时间不完整。
+参数：p0 = row['名称']
+
+[prepare_07]
+负责人：{p0}
+参数：p0 = str(meeting.get('负责人') or '待确认')
+
+[prepare_08]
+已授权的管理员参与人：{p0}。
+参数：p0 = '、'.join(extra_names)
+
+[prepare_09]
+仅展示、不加入日程通知：{p0}。
+参数：p0 = '；'.join(scope['display_only'])
+
+[prepare_10]
+核对项{p0}：创建或更新{p1}的企业微信日程，{p2}至{p3}，参会人{p4}名。日程参与人：{p5}。{p6}{p7}管理员确认后实际添加参会人；不预订会议室。
+参数：p0 = f'{n}'；p1 = f"{row['名称']}"；p2 = f"{payload['begin_time']}"；p3 = f"{payload['end_time']}"；p4 = f'{len(ids)}'；p5 = '、'.join(scope['names'])；p6 = _message('native_calendar.prepare_08', p0='、'.join(extra_names)) if extra_names else ''；p7 = _message('native_calendar.prepare_09', p0='；'.join(scope['display_only'])) if scope['display_only'] else ''
+
+[sync_meeting_01]
+未核实本版群发布成功，未同步日程
+
+[sync_meeting_02]
+该会议已取消且没有企业日程，未创建。
+
+[sync_meeting_03]
+已有日程已取消并核验，未重复取消。
+
+[sync_meeting_04]
+已有日程取消结果已回读核验，未重复取消。
+
+[sync_meeting_05]
+上次取消结果尚未核实，未重复取消
+
+[sync_meeting_06]
+上次日程结果待核查，未重复取消
+
+[sync_meeting_07]
+已有日程取消后已回读核验。
+
+[sync_meeting_08]
+企业日程参会名单尚未完整核实，请管理员补充：{p0}
+参数：p0 = '、'.join(unknown)
+
+============================================================
+operations_automation.json
+
+[reminder_01]
+各位中台PB/BP好，请大家在今天晚上21：00前完成中台事项进展的登记，登记到【示例城市中台运营端】工作计划&进展 中，（如本周无事项进展列请新建）
+
+[digest_01]
+{p0}（责任人：{p1}）
+参数：p0 = f"{row['事项内容']}"；p1 = f"{row.get('责任人') or '待确认'}"
+
+[digest_02]
+；进展：{p0}
+参数：p0 = progress
+
+[digest_03]
+{p0}；截止日期：{p1}{p2}
+参数：p0 = label；p1 = str(row.get('截止日期') or '待确认')；p2 = _message('operations_automation.digest_02', p0=progress) if changed_progress else ''
+
+[digest_04]
+【中台事项跟进｜{p0}】统计周相关事项共 {p1} 条。
+参数：p0 = f'{today}'；p1 = f'{len(rows)}'
+
+[digest_05]
+进展统计周期：{p0}至{p1}；事项状态、负责人及截止日期截至本次读取。
+参数：p0 = f'{week}'；p1 = f'{monday + timedelta(days=6)}'
+
+[digest_06]
+历史对比基线不足；完成变化无法追溯，未更新按当前周进展登记判断。
+
+[digest_07]
+{p0}｜{p1} 条：
+{p2}
+参数：p0 = f'{title}'；p1 = f'{len(items)}'；p2 = '\n'.join(items) or '无'
+
+[digest_08]
+请中台负责人给出指示：是否进行事项催办或调整或新增事项内容。
+
+[handle_01]
+请说明对应哪一项事项，以及已更新进展或未更新的原因。
+
+[handle_02]
+请更新源表进展后回复“已更新”，或反馈暂未更新的原因。
+
+[handle_03]
+已更新（负责人反馈，待数据同步回读）
+
+[handle_04]
+原因：{p0}
+参数：p0 = str(result.get('转述', ''))
+
+[handle_05]
+事项 {p0}：{p1}
+参数：p0 = f'{row[1]}'；p1 = f'{summary}'
+
+[handle_06]
+已将你的反馈转述给{requester}。
+参数：requester = 原指示人，管理员或审批人乙
+
+[handle_07]
+有事项未能唯一定位，未发送。
+
+[handle_08]
+{p0}账号尚未核实，未发送。
+参数：p0 = str(name or '责任人')
+
+[handle_09]
+更新事项进展或反馈未更新原因
+
+[handle_10]
+在【示例城市中台运营端】工作计划&进展 中{p0}事项
+参数：p0 = kind
+
+[handle_11]
+{requester}请你{p0}：{p1}
+参数：p0 = _message('operations_automation.handle_09') if kind == '催办' else _message('operations_automation.handle_10', p0=kind)；p1 = str(action.get('转述') or text)；requester = 本次实际指示人，管理员或审批人乙
+
+[handle_12]
+该项指示已保存，未重复发送。
+
+[handle_13]
+{p0}：已发送，等待反馈。
+参数：p0 = str(name)
+
+[category_overdue]
+已逾期且进展未更新
+
+[category_missing]
+未逾期但{period}进展未更新
+
+[category_completed]
+{period}改为完成
+
+[category_changed]
+{period}事项有调整/进展
+
+[period_current]
+本周
+
+[period_previous]
+上周
+
+[empty]
+无
+
+============================================================
+operations_followup.json
+
+[scope]
+事项：{title}（编号：{item_id}）
+责任人：{owner}
+当前登记截止：{deadline}
+参数：title = 本次动作或真实任务资料，字段名见正文；item_id = 本次动作或真实任务资料，字段名见正文；owner = 本次动作或真实任务资料，字段名见正文；deadline = 本次动作或真实任务资料，字段名见正文
+
+[check_question]
+{requester}请你核对：{summary}
+参数：requester = 本次动作或真实任务资料，字段名见正文；summary = 本次动作或真实任务资料，字段名见正文
+
+[sent]
+{title}｜{kind}：已发送，等待反馈。
+参数：title = 本次动作或真实任务资料，字段名见正文；kind = 本次动作或真实任务资料，字段名见正文
+
+[answered]
+{title}｜{kind}：已收到责任人反馈。
+参数：title = 本次动作或真实任务资料，字段名见正文；kind = 本次动作或真实任务资料，字段名见正文
+
+[waiting]
+{title}｜{kind}：等待前置核对结果，尚未发送执行通知。
+参数：title = 本次动作或真实任务资料，字段名见正文；kind = 本次动作或真实任务资料，字段名见正文
+
+[condition_failed]
+{title}｜{kind}：前置条件未满足，未发送执行通知。
+参数：title = 本次动作或真实任务资料，字段名见正文；kind = 本次动作或真实任务资料，字段名见正文
+
+[unknown]
+{title}｜{kind}：发送结果待核对，未盲目重发；其他独立事项继续处理。
+参数：title = 本次动作或真实任务资料，字段名见正文；kind = 本次动作或真实任务资料，字段名见正文
+
+[queued]
+{title}｜{kind}：已登记，尚未发送。
+参数：title = 本次动作或真实任务资料，字段名见正文；kind = 本次动作或真实任务资料，字段名见正文
+
+[expired]
+{title}｜{kind}：询问已超时停止，等待新的指示。
+参数：title = 本次动作或真实任务资料，字段名见正文；kind = 本次动作或真实任务资料，字段名见正文
+
+[invalid]
+有事项或动作未能唯一定位，未执行该项，请补充。
+
+[invalid_dependency]
+{title}的前置条件或依赖不明确，未发送该项执行通知，请核对。
+参数：title = 本次动作或真实任务资料，字段名见正文
+
+[owner_conflict]
+{title}的指示责任人与当前登记不一致，请核对；未发给错误人员。
+参数：title = 本次动作或真实任务资料，字段名见正文
+
+[too_many]
+本轮超出可处理的24个动作，其余动作未执行，请分次提交。
+
+[clarify]
+需澄清：{detail}
+参数：detail = 本次动作或真实任务资料，字段名见正文
+
+[feedback]
+事项 {item_id}｜{kind}反馈：{summary}
+参数：item_id = 本次动作或真实任务资料，字段名见正文；kind = 本次动作或真实任务资料，字段名见正文；summary = 本次动作或真实任务资料，字段名见正文
+
+[reply_summary]
+{kind}：{summary}
+参数：kind = 本次动作或真实任务资料，字段名见正文；summary = 本次动作或真实任务资料，字段名见正文
+
+[feedback_unknown]
+责任人反馈已保存，转述发送结果待核对，未重复通知。
+
+[reply_duplicate]
+这条事项反馈已处理，未重复通知。
+
+[background_saved]
+已保留本次事项背景，未发起催办或调整。
+
+[message_conflict]
+本条消息与已保存的同编号消息内容不一致，请重新发送完整指示；未重复执行旧内容。
+
+[scope_changed]
+{title}｜{kind}：等待期间事项资料已变化，需核对后续方案，未发送旧执行通知。
+参数：title = 本次动作或真实任务资料，字段名见正文；kind = 本次动作或真实任务资料，字段名见正文
+
+============================================================
+operations_migration.json
+
+[notice_01]
+中台运营事项新表已完成数据迁移和接口回读。原表仍在使用，尚未切换或删除。
+{p0}
+请管理员对照原表核对列宽、行高、视图、仪表盘和共享权限。历史进展已本地归档，超出近两个月的进展列保留结构、清空旧值并隐藏。
+确认格式及权限一致后，可以直接说“新表格式和权限已核对一致，切换使用”。仅说收到不会切换。
+参数：p0 = new.get('url', '')
+
+[notice_02]
+事项台账已切换到验证后的新表：{p0}
+旧表已改名标记为待清理，尚未删除，不能据此宣称容量已释放。下周不会继续创建副本，直到旧表清理完成。
+参数：p0 = new.get('url', '')
+
+[notice_03]
+事项表迁移尚未完成：{p0}。原表或当前已验证引用保留，不重复建表或盲目重发。
+参数：p0 = detail
+
+============================================================
+operations_query.json
+
+[already_replied]
+这条事项进展查询已回复，未重复刷新或发送报告。需要最新情况时，可以重新提出查询。
+
+[pending]
+这条事项查询的数据获取尚待核对，未重复运行；请稍后重新查询。
+
+[invalid_week]
+请明确要查看本周、上周或已发生周次的中台事项进展，未生成未来周或日期不明的统计。
+
+[refresh_stage]
+最新事项数据获取
+
+[render_stage]
+事项报告生成
+
+[failed]
+{stage}未完成，本次没有将旧数据作为最新报告返回。请求已保留，请稍后重新查询或核对数据同步情况。
+参数：stage = 实际统计值或处理阶段；按正文参数名
+
+============================================================
+operations_report.json
+
+[header]
+【中台事项跟进｜{sent_date}】统计周相关事项共 {unfinished} 条未完成，其中有进展 {updated} 条，延期{overdue}条，需持续跟进事项{period}无进展{followup_no_progress}条。
+参数：sent_date = 实际统计值或处理阶段；按正文参数名；unfinished = 实际统计值或处理阶段；按正文参数名；updated = 实际统计值或处理阶段；按正文参数名；overdue = 实际统计值或处理阶段；按正文参数名；period = 实际统计值或处理阶段；按正文参数名；followup_no_progress = 实际统计值或处理阶段；按正文参数名
+
+[ports_heading]
+存在较多事项未闭环端口：
+
+[port_line]
+{port}端口，存在{count}条事项未闭环
+参数：port = 实际统计值或处理阶段；按正文参数名；count = 实际统计值或处理阶段；按正文参数名
+
+[overdue_heading]
+当前延期时间最长事项：
+
+[overdue_line]
+{number}、{content}（责任人：{owner}）；截止日期：{deadline}
+参数：number = 实际统计值或处理阶段；按正文参数名；content = 实际统计值或处理阶段；按正文参数名；owner = 实际统计值或处理阶段；按正文参数名；deadline = 实际统计值或处理阶段；按正文参数名
+
+[missing_port]
+未填
+
+[no_baseline]
+历史对比基线不足，进展更新按统计周已登记内容判断。
+
+[status_note]
+未完成数按尚未标记完成统计，含{paused}条暂不推进、{unknown}条状态待核实事项。
+参数：paused = 实际统计值或处理阶段；按正文参数名；unknown = 实际统计值或处理阶段；按正文参数名
+
+[undated_note]
+另有{count}条未完成事项无可计算的具体截止日期，未纳入延期统计和排名。
+参数：count = 实际统计值或处理阶段；按正文参数名
+
+[year_note]
+未写年份的截止日期按台账年度{year}计算；跨年日期需注明年份。
+参数：year = 实际统计值或处理阶段；按正文参数名
+
+============================================================
+post_publication.json
+
+[propose_01]
+未定位到对应会议。
+
+[propose_02]
+请私聊提交调整申请，需登记实际申请人。
+
+[propose_03]
+该周尚未正式发布，请按原排布核对流程处理。
+
+[propose_04]
+没有明确的调整内容。
+
+[propose_05]
+原申请与当前目标会议不一致，未登记错误关联。
+
+[propose_06]
+与旧记录提报人不同，请管理员核实（可能为代录来源）
+
+[propose_07]
+核对项{p0}：{p1}发布后调整。
+申请人：{p2}；{p3}。
+{p4}
+参数：p0 = f'{n}'；p1 = f"{p['会议名称']}"；p2 = f"{p['申请人ID']}"；p3 = f'{identity}'；p4 = '\n'.join((k + '：' + str(old.get(k) or '未填写') + ' → ' + str(v) for k, v in clean.items()))
+
+[propose_08]
+
+承接原核对项{p0}，管理员调整方案，原申请来源保持关联。
+参数：p0 = f'{parent_action}'
+
+[propose_09]
+
+调整/冲突说明：{p0}
+参数：p0 = description
+
+[propose_10]
+
+已完整包含原核对项{p0}的待审改动，原项停止执行，请以本项完整内容审批。
+参数：p0 = '、'.join(map(str, sorted(older)))
+
+[propose_11]
+
+请管理员审批。可先试排查看冲突；批准明确方案后更新正式日程、文字和图片并重新发群，无需重新走部门领导和组织负责人审批。未批准前正式日程保持原版。
+
+============================================================
+publication_bundle.json
+
+[announcement_01]
+
+**{p0}｜{p1}月{p2}日（周{p3}）{p4}—{p5}**
+参数：p0 = f"{row['title']}"；p1 = f'{day.month}'；p2 = f'{day.day}'；p3 = f"{'一二三四五六日'[day.weekday()]}"；p4 = f"{row['start']}"；p5 = f"{row['end']}"
+
+[announcement_02]
+地点：{p0}
+参数：p0 = str(row.get('room') or '待确认')
+
+[announcement_03]
+负责人：{p0}
+参数：p0 = str(meeting.get('负责人') or '待确认')
+
+[announcement_04]
+参会人：{p0}
+参数：p0 = str(row.get('attendees') or '待确认')
+
+[announcement_05]
+线上参会：{p0}
+参数：p0 = str(meeting['线上参会人'])
+
+[announcement_06]
+议题：{p0}
+参数：p0 = str(topic)
+
+[announcement_07]
+
+已取消会议：{p0}
+参数：p0 = str(meeting.get('名称') or '待核对')
+
+[announcement_08]
+
+会议日程图见下方，请相关参会人按时参加。
+
+============================================================
+publication_calendar.json
+
+[sync_01]
+群图文尚未全部确认发布，企业日程尚未同步。
+
+[sync_02]
+已发布快照缺失，企业日程待核查。
+
+[sync_03]
+已发布快照起止时间不完整，请管理员核对
+
+[sync_04]
+企业微信日程已同步并核验{p0}场。
+参数：p0 = f'{completed}'
+
+[sync_05]
+{p0}场已结束，未追补历史邀请。
+参数：p0 = f'{expired}'
+
+[sync_06]
+尚待处理：{p0}。
+参数：p0 = '；'.join(pending)
+
+[tick_01]
+会议群已发布。{p0}请补充以上资料或核对日程结果；已成功的会议不会重复邀请。
+参数：p0 = result
+
+[tick_02]
+管理员通知未获有效回执
+
+============================================================
+review_changes.json
+
+[propose_01]
+审核对应的排布已变化，请管理员核对新版后再决定修改。
+
+[propose_02]
+管理员核对终审修订版后仅再送组织负责人，通过后发布。
+
+[propose_03]
+管理员核对新版后，再按首次审批顺序送审。
+
+[propose_04]
+请核对是否采纳审核修改意见
+
+[propose_05]
+请确认采纳新意见、保留原安排，或提出其他调整。
+
+[propose_06]
+建议修改：{p0}。{p1}。
+已有授权：{p2}。
+冲突核对：{p3}。
+{p4}
+你可以直接说明采纳、保留原安排或调整方案。确认后将修改会议、刷新排布并发送新版日程图；{p5}
+参数：p0 = f"{original.get('名称', key)}"；p1 = f'{details}'；p2 = f"{original.get('本次授权') or '未登记'}"；p3 = str(item.get('冲突说明') or _message('review_changes.propose_04'))；p4 = str(item.get('核对方向') or _message('review_changes.propose_05'))；p5 = next_step
+
+[propose_07]
+尚未形成可执行修改方案，请管理员明确修改对象与内容。
+
+[propose_08]
+
+需核对：{p0}
+参数：p0 = str(result['待澄清'])
+
+============================================================
+review_message_draft.json
+
+[compose_01]
+您好，请审核{p0}当周示例城市会议安排：
+参数：p0 = f'{week}'
+
+[compose_02]
+
+会议：{p0}
+时间：{p1} {p2}—{p3}
+负责人：{p4}
+参会人：{p5}
+地点：{p6}
+参数：p0 = f"{row['title']}"；p1 = f"{row['date']}"；p2 = f"{row['start']}"；p3 = f"{row['end']}"；p4 = f"{meeting.get('负责人') or '待确认'}"；p5 = f"{row.get('attendees') or '待确认'}"；p6 = f"{row.get('room') or '待确认'}"
+
+[compose_03]
+
+需留意：{p0}
+参数：p0 = '；'.join(state['issues'])
+
+[compose_04]
+
+请确认是否同意本次会议安排；如需调整，请说明会议和修改意见。日程尚未正式发布。
+
+[compose_05]
+每15分钟询问一次，共3次；第三次后再留15分钟。未回复时停止并转管理员，不默认同意。
+
+[preview_01]
+这次送审已撤回，未恢复发送；如需重新开始，请明确重新准备送审正文。
+
+[preview_02]
+会议版本已变化，请基于最新日程重新准备送审，旧正文未恢复。
+
+[preview_03]
+本版已有发送回执，需先核对原发送结果，未重新开启发送。
+
+[preview_04]
+同时附上该次送审会议日程地图。
+
+[preview_05]
+准备先发给{p0}，通过后再发给{p1}。{p2}
+
+拟发送正文：
+{p3}
+
+你可以直接修改措辞，或回复“确认发送”。未指定超时处理时，不默认审批通过。
+参数：p0 = f"{people.get('部门领导', '部门领导')}"；p1 = f"{people.get('组织负责人', '组织负责人')}"；p2 = f'{attachment}'；p3 = f'{body}'
+
+============================================================
+review_queue.json
+
+[send_01]
+送审需要最高管理员确认。
+
+[send_02]
+本次送审已撤回，需先明确重新准备正文；未发送。
+
+[send_03]
+该版本未获得最高管理员确认，未发送。
+
+[send_04]
+排布版本已变化，旧送审动作未执行。
+
+[send_05]
+部门领导或组织负责人账号尚未核实，未发送。
+
+[send_06]
+{p0}当周示例城市会议送审，版本{p1}。
+参数：p0 = f'{week}'；p1 = f'{revision}'
+
+[send_07]
+{p0}
+请审核本版会议日程；同意可直接回复“确认”或自然表达认可，有修改意见请说明。尚未向会议群发布最终日程。
+参数：p0 = '\n'.join(lines)
+
+[send_08]
+组织负责人：等待部门领导审核通过，未发送
+
+[send_09]
+{p0}尚未收到可恢复的发送回执
+参数：p0 = role
+
+[send_10]
+无默认时超时停止并转管理员
+
+[send_11]
+{p0}受不主动发送规则限制，未发送
+参数：p0 = role
+
+[send_12]
+{p0}身份绑定已变化，未发送
+参数：p0 = role
+
+[send_13]
+{p0}
+本次每15分钟核对一次，共3次；第三次后再留15分钟。未回复按管理员指定处理：{p1}
+参数：p0 = content；p1 = policy['说明']
+
+[send_14]
+{p0}发送结果待核对：{p1}
+参数：p0 = role；p1 = type(error).__name__
+
+[send_15]
+{p0}：已送达待审核
+参数：p0 = role
+
+============================================================
+schedule_preview_flow.json
+
+[advance_01]
+专项核对：排期前BU信息（第{p0}/3次）
+目标周：{p1}当周
+核对内容：这周是否有BU会议安排？有的话请提供该周完整排期；没有可直接说明，我会继续生成示例城市会议预览图。
+核对时限：周日14:00、14:15、14:30询问；17:00仍无有效本周资料且未暂停时，按既定默认先排示例城市会议，再交管理员核对。
+执行范围：只生成预览，不发布、不预约。
+参数：p0 = str(attempts + 1)；p1 = week
+
+[advance_02]
+
+拟纳入示例城市会议（迟报仍需管理员处理）：
+{p0}
+请核对是否排除；未明确排除的合格提报按既定规则纳入。
+参数：p0 = records_reply(week, local)
+
+[build_01]
+请提供本周会议提报；已有BU材料不计作示例城市会议提报。
+
+[build_02]
+本周排期流程已启动；以下提报仍需核对，当前未生成空日程图。
+{p0}
+参数：p0 = detail or '\n'.join(notes) or _message('schedule_preview_flow.build_01')
+
+[build_03]
+专项核对：示例城市会议排期预览
+目标周：{p0}当周
+BU依据：{p1}
+预览状态：排期图已生成并发送管理员
+请核对会议日期、时段、参会人、地点及冲突提示。尚未发布或预约。
+参数：p0 = week；p1 = bu
+
+[build_04]
+
+待核对问题：{p0}
+参数：p0 = '；'.join((str(x) for x in issues))
+
+[build_05]
+
+机器人排期处理说明：
+{p0}
+参数：p0 = '\n'.join(state['planning_notes'])
+
+[build_06]
+{p0} {p1}—{p2}；修改原固定时间需核对授权
+参数：p0 = str(r.get('日期'))；p1 = str(r.get('开始'))；p2 = str(r.get('结束'))
+
+[build_07]
+
+已找到的替代方案：
+{p0}
+参数：p0 = '\n'.join((_message('schedule_preview_flow.build_06', p0=str(r.get('日期')), p1=str(r.get('开始')), p2=str(r.get('结束'))) for r in state['alternatives']))
+
+[build_08]
+
+其他未纳入记录：{p0}
+参数：p0 = '；'.join(notes)
+
+[build_09]
+排期预览：已生成并发送图片
+目标周：{p0}当周
+BU依据：{p1}
+当前状态：等待管理员核对，未发布、未预约
+参数：p0 = week；p1 = bu
+
+[admit_01]
+{p0}：尚无有效议题，需补充议题内容与提报人，未纳入本次预览
+参数：p0 = str(f.get('会议名称'))
+
+[admit_02]
+{p0}：核心资料待补（{p1}），未纳入本次预览
+参数：p0 = str(f.get('会议名称') or '未命名会议')；p1 = '、'.join((k for k in ('会议名称', '预期开会时间', '必选参会人') if not f.get(k)))
+
+[admit_03]
+{p0}：资料待管理员确认，确认后进入待安排
+参数：p0 = str(f.get('会议名称'))
+
+============================================================
+special_inquiries.json
+
+[deliver_01]
+{p0}：会议信息版本已变化，专项核对{p1}暂停发送。
+参数：p0 = f'{name}'；p1 = f'{n}'
+
+[deliver_02]
+{p0}，您好！受管理员委托，就{p1}当周会议发起专项核对{p2}：
+{p3}
+请直接回复意见或可参会时间；如有多个核对事项，可注明事项内容或编号。回复将反馈管理员决定。
+参数：p0 = f'{name}'；p1 = f'{week}'；p2 = f'{n}'；p3 = f'{question}'
+
+[deliver_03]
+
+每15分钟核对一次，共3次；最后留15分钟回复。未回复按管理员指定处理：{p0}
+参数：p0 = json.loads(default[0])['说明']
+
+[deliver_04]
+{p0}：专项核对{p1}未发送。企业微信要求对方先与机器人对话（853008）；请{p2}先发一条消息，建立会话后继续该项核对。管理员也可以代确认或提供材料接管此任务。
+参数：p0 = f'{name}'；p1 = f'{n}'；p2 = f'{name}'
+
+[deliver_05]
+{p0}：专项核对{p1}{p2}。原因：{p3}。当前未收到成功回执，已暂停自动重发。
+参数：p0 = f'{name}'；p1 = f'{n}'；p2 = '发送失败' if code else '发送未获确认'；p3 = str(error)
+
+[deliver_06]
+{p0}：专项核对{p1}已发送，等待回复。
+参数：p0 = f'{name}'；p1 = f'{n}'
+
+[deliver_07]
+{p0}：专项核对{p1}发送结果待核实。
+参数：p0 = f'{name}'；p1 = f'{n}'
+
+[handle_01]
+这条专项核对回复已记录，未重复处理。
+
+[handle_02]
+联系人已向机器人发送消息，继续先前已授权的专项核对：
+{p0}
+参数：p0 = '\n'.join(results)
+
+[handle_03]
+{p0}
+请针对核对问题回复，意见会反馈管理员。
+参数：p0 = '\n'.join(results)
+
+[handle_04]
+该回复对应旧会议资料，需重新核对适用性。
+
+[handle_05]
+专项核对{p0}｜{p1}回复
+回复原文：{p2}
+{p3}
+参数：p0 = f'{n}'；p1 = f'{speaker}'；p2 = f'{text}'；p3 = continuation
+
+[handle_06]
+专项核对{p0}｜{p1}回复
+问题：{p2}
+回复原文：{p3}
+整理：{p4}
+本方向核对进度：{p5}
+{p6}请管理员结合其余相关方意见决定；尚未修改会议。
+参数：p0 = f'{n}'；p1 = f'{speaker}'；p2 = f'{row[5]}'；p3 = f'{text}'；p4 = f'{summary}'；p5 = f'{progress}'；p6 = f'{stale}'
+
+[handle_07]
+专项核对回复已记录并反馈管理员。
+{p0}
+参数：p0 = '\n'.join(continuations)
+
+[handle_08]
+专项核对回复已记录并反馈管理员；会议安排尚未修改。
+
+============================================================
+sync_journal.json
+
+[copy_reviewers_01]
+{p0}会议日程已调整并正式发布，版本{p1}。本消息为调整抄送，不是重新审批。
+参数：p0 = f'{week}'；p1 = f'{revision}'

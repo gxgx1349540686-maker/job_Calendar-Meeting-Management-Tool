@@ -1,0 +1,12 @@
+{
+  "header": "【中台事项跟进｜{sent_date}】统计周相关事项共 {unfinished} 条未完成，其中有进展 {updated} 条，延期{overdue}条，需持续跟进事项{period}无进展{followup_no_progress}条。",
+  "ports_heading": "存在较多事项未闭环端口：",
+  "port_line": "{port}端口，存在{count}条事项未闭环",
+  "overdue_heading": "当前延期时间最长事项：",
+  "overdue_line": "{number}、{content}（责任人：{owner}）；截止日期：{deadline}",
+  "missing_port": "未填",
+  "no_baseline": "历史对比基线不足，进展更新按统计周已登记内容判断。",
+  "status_note": "未完成数按尚未标记完成统计，含{paused}条暂不推进、{unknown}条状态待核实事项。",
+  "undated_note": "另有{count}条未完成事项无可计算的具体截止日期，未纳入延期统计和排名。",
+  "year_note": "未写年份的截止日期按台账年度{year}计算；跨年日期需注明年份。"
+}

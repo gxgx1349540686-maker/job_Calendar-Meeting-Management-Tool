@@ -1,0 +1,13 @@
+{
+  "bot_id": "",
+  "bot_secret": "",
+  "api_key": "",
+  "base_url": "https://你的服务商地址/v1",
+  "model": "",
+  "owner_bindings": {
+    "T001": ""
+  },
+  "enable_reminders": false,
+  "workflow_roles": {},
+  "deployment_authorized": false
+}

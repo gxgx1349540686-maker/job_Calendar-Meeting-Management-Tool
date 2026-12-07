@@ -1,0 +1,23 @@
+{
+  "scope": "事项：{title}（编号：{item_id}）\n责任人：{owner}\n当前登记截止：{deadline}",
+  "check_question": "{requester}请你核对：{summary}",
+  "sent": "{title}｜{kind}：已发送，等待反馈。",
+  "answered": "{title}｜{kind}：已收到责任人反馈。",
+  "waiting": "{title}｜{kind}：等待前置核对结果，尚未发送执行通知。",
+  "condition_failed": "{title}｜{kind}：前置条件未满足，未发送执行通知。",
+  "unknown": "{title}｜{kind}：发送结果待核对，未盲目重发；其他独立事项继续处理。",
+  "queued": "{title}｜{kind}：已登记，尚未发送。",
+  "expired": "{title}｜{kind}：询问已超时停止，等待新的指示。",
+  "invalid": "有事项或动作未能唯一定位，未执行该项，请补充。",
+  "invalid_dependency": "{title}的前置条件或依赖不明确，未发送该项执行通知，请核对。",
+  "owner_conflict": "{title}的指示责任人与当前登记不一致，请核对；未发给错误人员。",
+  "too_many": "本轮超出可处理的24个动作，其余动作未执行，请分次提交。",
+  "clarify": "需澄清：{detail}",
+  "feedback": "事项 {item_id}｜{kind}反馈：{summary}",
+  "reply_summary": "{kind}：{summary}",
+  "feedback_unknown": "责任人反馈已保存，转述发送结果待核对，未重复通知。",
+  "reply_duplicate": "这条事项反馈已处理，未重复通知。",
+  "background_saved": "已保留本次事项背景，未发起催办或调整。",
+  "message_conflict": "本条消息与已保存的同编号消息内容不一致，请重新发送完整指示；未重复执行旧内容。",
+  "scope_changed": "{title}｜{kind}：等待期间事项资料已变化，需核对后续方案，未发送旧执行通知。"
+}

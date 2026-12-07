@@ -1,0 +1,12 @@
+*.local.json
+agent_rules.json
+*.db*
+*.log
+*.csv
+.venv/
+__pycache__/
+wecom-auth/
+work/
+outputs/
+test_runtime/
+*.pid

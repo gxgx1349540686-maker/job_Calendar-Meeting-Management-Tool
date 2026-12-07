@@ -1,0 +1,15 @@
+{
+  "opening": "本周示例城市会议安排（{week_start}—{week_end}）如下，请查收：",
+  "mention_all": true,
+  "personal_salutation": false,
+  "date_range": "周一至周日，使用实际目标周",
+  "scope": "管理员核对确认当前版本并明确要求发群后，按固定格式直接发送文字和图片；未指定发布指令时不发群",
+  "status": "已接入publication_bundle统一群发布入口",
+  "parts": [
+    "文字",
+    "图片"
+  ],
+  "confirmation_rule": "终审回改只需管理员确认修订版，不重复送审",
+  "version": 1,
+  "authorization_status": "example_only_requires_local_approval"
+}

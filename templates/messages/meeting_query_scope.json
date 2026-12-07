@@ -1,0 +1,17 @@
+{
+  "intent_heading": "已收到四个专项核对会议的开展意向：",
+  "intent_heading_partial": "已收到四个专项核对会议中{count}个会议的开展意向：",
+  "intent_line": "{topic}{person}：{status}",
+  "person": "（{name}）",
+  "status_open": "需要开展",
+  "status_closed": "不开",
+  "status_changed": "有调整意见，待补齐资料",
+  "status_pending": "开展意向待明确",
+  "status_unknown": "已保存核对记录，开展意向待明确",
+  "registered": "已有提报，资料见上",
+  "withdrawn": "曾形成提报，后被管理员撤回；旧开展意向不自动恢复会议",
+  "unregistered": "尚未形成完整会议提报",
+  "registration": "；{detail}",
+  "original_reply": "；原回复：{reply}",
+  "bu_summary": "BU排期材料：{concrete}场明确会议、{pending}项待定占用；用于排期避让，不计入示例城市会议提报。"
+}

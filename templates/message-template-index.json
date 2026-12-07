@@ -1,0 +1,911 @@
+{
+  "categories": [
+    {
+      "id": "T01",
+      "title": "会议提报登记通知",
+      "files": [
+        "templates/meeting-registration-notice.txt"
+      ]
+    },
+    {
+      "id": "T02",
+      "title": "四类会议是否开展询问（四个子模板）",
+      "files": [
+        "templates/messages/collection_defaults.json",
+        "templates/messages/inquiry_drafts.json"
+      ]
+    },
+    {
+      "id": "T03",
+      "title": "专项询问发出前的管理员预览",
+      "files": [
+        "templates/messages/inquiry_drafts.json"
+      ]
+    },
+    {
+      "id": "T04",
+      "title": "排期前索取BU安排",
+      "files": [
+        "templates/messages/meeting_intake_control.json",
+        "templates/messages/schedule_preview_flow.json"
+      ]
+    },
+    {
+      "id": "T05",
+      "title": "会议地图生成后的管理员整体核对说明",
+      "files": [
+        "templates/messages/meeting_intake_control.json",
+        "templates/messages/schedule_preview_flow.json"
+      ]
+    },
+    {
+      "id": "T06",
+      "title": "领导审核正文（部门领导与组织负责人共用）",
+      "files": [
+        "templates/messages/review_message_draft.json",
+        "templates/messages/review_queue.json"
+      ]
+    },
+    {
+      "id": "T07",
+      "title": "送审前管理员正文预览",
+      "files": [
+        "templates/messages/review_message_draft.json"
+      ]
+    },
+    {
+      "id": "T08",
+      "title": "正式会议群图文公告",
+      "files": [
+        "templates/group-message-format.json",
+        "templates/messages/publication_bundle.json"
+      ]
+    },
+    {
+      "id": "T09",
+      "title": "业务决策会截止整场核对（有议题／零议题）",
+      "files": [
+        "templates/messages/decision_collection.json"
+      ]
+    },
+    {
+      "id": "T10",
+      "title": "通用审批、领导催询与转交管理员的共用外壳",
+      "files": [
+        "templates/messages/approval_jobs.json"
+      ]
+    },
+    {
+      "id": "T11",
+      "title": "参会、时间、条件修改等一般专项核对",
+      "files": [
+        "templates/messages/special_inquiries.json"
+      ]
+    },
+    {
+      "id": "T12",
+      "title": "审批／专项核对结果回报管理员",
+      "files": [
+        "templates/messages/approval_jobs.json",
+        "templates/messages/special_inquiries.json"
+      ]
+    },
+    {
+      "id": "T13",
+      "title": "无默认结果的超时转管理员",
+      "files": [
+        "templates/messages/approval_jobs.json"
+      ]
+    },
+    {
+      "id": "T14",
+      "title": "迟报待管理员接收核对通知",
+      "files": [
+        "templates/messages/late_submission_delivery.json"
+      ]
+    },
+    {
+      "id": "T15",
+      "title": "领导修改／取消意见转管理员",
+      "files": [
+        "templates/messages/review_changes.json"
+      ]
+    },
+    {
+      "id": "T16",
+      "title": "发布后调整申请交管理员核对",
+      "files": [
+        "templates/messages/post_publication.json"
+      ]
+    },
+    {
+      "id": "T17",
+      "title": "发布后调整的领导抄送",
+      "files": [
+        "templates/messages/sync_journal.json"
+      ]
+    },
+    {
+      "id": "T18",
+      "title": "企业日程同步未完成的管理员通知",
+      "files": [
+        "templates/messages/publication_calendar.json"
+      ]
+    },
+    {
+      "id": "T19",
+      "title": "中台事项进展登记提醒",
+      "files": []
+    },
+    {
+      "id": "T20",
+      "title": "中台事项报告（周四本周、周一上周、管理员主动查看）",
+      "files": [
+        "templates/messages/operations_automation.json",
+        "templates/messages/operations_query.json",
+        "templates/messages/operations_report.json"
+      ]
+    },
+    {
+      "id": "T21",
+      "title": "中台事项专项：催办、调整、新增及条件核对",
+      "files": [
+        "templates/messages/operations_automation.json",
+        "templates/messages/operations_followup.json"
+      ]
+    },
+    {
+      "id": "T22",
+      "title": "事项责任人反馈回报原指示人",
+      "files": [
+        "templates/messages/operations_automation.json",
+        "templates/messages/operations_followup.json"
+      ]
+    },
+    {
+      "id": "T23",
+      "title": "中台事项智能表格迁移/切换核对通知",
+      "files": [
+        "templates/messages/operations_migration.json"
+      ]
+    },
+    {
+      "id": "T24",
+      "title": "会议清单查询和资料确认对话回执",
+      "files": [
+        "templates/messages/meeting_lifecycle.json",
+        "templates/messages/meeting_query_reply.json",
+        "templates/messages/meeting_query_scope.json"
+      ]
+    },
+    {
+      "id": "T25",
+      "title": "企业微信日程邀请字段（平台展示）",
+      "files": [
+        "templates/messages/native_calendar.json"
+      ]
+    }
+  ],
+  "parameters": {
+    "collection_defaults.question_01": {
+      "p0": "f'{week}'",
+      "p1": "f'{topic}'"
+    },
+    "collection_defaults.question_02": {
+      "p0": "p['会议名称']"
+    },
+    "collection_defaults.question_03": {
+      "p0": "p['意向日期']",
+      "p1": "p['意向时段']",
+      "p2": "'，在业务决策会后' if p.get('顺序约束') else ''"
+    },
+    "collection_defaults.question_04": {
+      "p0": "p['必选参会人'] or '待核实'"
+    },
+    "collection_defaults.question_05": {
+      "p0": "p['负责人']"
+    },
+    "collection_defaults.question_06": {
+      "p0": "str(p['时长分钟'])"
+    },
+    "collection_defaults.question_07": {},
+    "collection_defaults.question_08": {},
+    "collection_defaults.question_09": {},
+    "collection_defaults.question_10": {},
+    "inquiry_drafts.preview_01": {},
+    "inquiry_drafts.preview_02": {
+      "p0": "default['说明']"
+    },
+    "inquiry_drafts.preview_03": {},
+    "inquiry_drafts.preview_04": {
+      "p0": "p['接收人']",
+      "p1": "p['问题']",
+      "p2": "_message('inquiry_drafts.preview_02', p0=default['说明']) if default else _message('inquiry_drafts.preview_03')"
+    },
+    "schedule_preview_flow.advance_01": {
+      "p0": "str(attempts + 1)",
+      "p1": "week"
+    },
+    "schedule_preview_flow.advance_02": {
+      "p0": "records_reply(week, local)"
+    },
+    "schedule_preview_flow.build_01": {},
+    "schedule_preview_flow.build_02": {
+      "p0": "detail or '\\n'.join(notes) or _message('schedule_preview_flow.build_01')"
+    },
+    "schedule_preview_flow.build_03": {
+      "p0": "week",
+      "p1": "bu"
+    },
+    "schedule_preview_flow.build_04": {
+      "p0": "'；'.join((str(x) for x in issues))"
+    },
+    "schedule_preview_flow.build_05": {
+      "p0": "'\\n'.join(state['planning_notes'])"
+    },
+    "schedule_preview_flow.build_06": {
+      "p0": "str(r.get('日期'))",
+      "p1": "str(r.get('开始'))",
+      "p2": "str(r.get('结束'))"
+    },
+    "schedule_preview_flow.build_07": {
+      "p0": "'\\n'.join((_message('schedule_preview_flow.build_06', p0=str(r.get('日期')), p1=str(r.get('开始')), p2=str(r.get('结束'))) for r in state['alternatives']))"
+    },
+    "schedule_preview_flow.build_08": {
+      "p0": "'；'.join(notes)"
+    },
+    "schedule_preview_flow.build_09": {
+      "p0": "week",
+      "p1": "bu"
+    },
+    "review_message_draft.compose_01": {
+      "p0": "f'{week}'"
+    },
+    "review_message_draft.compose_02": {
+      "p0": "f\"{row['title']}\"",
+      "p1": "f\"{row['date']}\"",
+      "p2": "f\"{row['start']}\"",
+      "p3": "f\"{row['end']}\"",
+      "p4": "f\"{meeting.get('负责人') or '待确认'}\"",
+      "p5": "f\"{row.get('attendees') or '待确认'}\"",
+      "p6": "f\"{row.get('room') or '待确认'}\""
+    },
+    "review_message_draft.compose_03": {
+      "p0": "'；'.join(state['issues'])"
+    },
+    "review_message_draft.compose_04": {},
+    "review_message_draft.compose_05": {},
+    "review_message_draft.preview_01": {},
+    "review_message_draft.preview_02": {},
+    "review_message_draft.preview_03": {},
+    "review_message_draft.preview_04": {},
+    "review_message_draft.preview_05": {
+      "p0": "f\"{people.get('部门领导', '部门领导')}\"",
+      "p1": "f\"{people.get('组织负责人', '组织负责人')}\"",
+      "p2": "f'{attachment}'",
+      "p3": "f'{body}'"
+    },
+    "review_queue.send_01": {},
+    "review_queue.send_02": {},
+    "review_queue.send_03": {},
+    "review_queue.send_04": {},
+    "review_queue.send_05": {},
+    "review_queue.send_06": {
+      "p0": "f'{week}'",
+      "p1": "f'{revision}'"
+    },
+    "review_queue.send_07": {
+      "p0": "'\\n'.join(lines)"
+    },
+    "review_queue.send_08": {},
+    "review_queue.send_09": {
+      "p0": "role"
+    },
+    "review_queue.send_10": {},
+    "review_queue.send_11": {
+      "p0": "role"
+    },
+    "review_queue.send_12": {
+      "p0": "role"
+    },
+    "review_queue.send_13": {
+      "p0": "content",
+      "p1": "policy['说明']"
+    },
+    "review_queue.send_14": {
+      "p0": "role",
+      "p1": "type(error).__name__"
+    },
+    "review_queue.send_15": {
+      "p0": "role"
+    },
+    "publication_bundle.announcement_01": {
+      "p0": "f\"{row['title']}\"",
+      "p1": "f'{day.month}'",
+      "p2": "f'{day.day}'",
+      "p3": "f\"{'一二三四五六日'[day.weekday()]}\"",
+      "p4": "f\"{row['start']}\"",
+      "p5": "f\"{row['end']}\""
+    },
+    "publication_bundle.announcement_02": {
+      "p0": "str(row.get('room') or '待确认')"
+    },
+    "publication_bundle.announcement_03": {
+      "p0": "str(meeting.get('负责人') or '待确认')"
+    },
+    "publication_bundle.announcement_04": {
+      "p0": "str(row.get('attendees') or '待确认')"
+    },
+    "publication_bundle.announcement_05": {
+      "p0": "str(meeting['线上参会人'])"
+    },
+    "publication_bundle.announcement_06": {
+      "p0": "str(topic)"
+    },
+    "publication_bundle.announcement_07": {
+      "p0": "str(meeting.get('名称') or '待核对')"
+    },
+    "publication_bundle.announcement_08": {},
+    "decision_collection.tick_01": {
+      "p0": "week"
+    },
+    "decision_collection.tick_02": {},
+    "decision_collection.tick_03": {},
+    "decision_collection.tick_04": {},
+    "decision_collection.tick_05": {
+      "p0": "default_time"
+    },
+    "decision_collection.tick_06": {
+      "p0": "str(max(60, len(agenda) * 20))"
+    },
+    "decision_collection.tick_07": {
+      "p0": "person_name(db, a['提报人'])"
+    },
+    "decision_collection.tick_08": {
+      "p0": "str(a['新增参会人'])"
+    },
+    "decision_collection.tick_09": {},
+    "decision_collection.tick_10": {},
+    "decision_collection.tick_11": {},
+    "decision_collection.tick_12": {},
+    "decision_collection.tick_13": {},
+    "decision_collection.tick_14": {},
+    "decision_collection.tick_15": {
+      "p0": "question"
+    },
+    "decision_collection.tick_16": {},
+    "approval_jobs.question_text_01": {
+      "p0": "f'{name}'",
+      "p1": "f'{n}'",
+      "p2": "f'{attempt}'",
+      "p3": "f'{question}'",
+      "p4": "f\"{default['说明']}\""
+    },
+    "approval_jobs.apply_01": {},
+    "approval_jobs.apply_02": {
+      "p0": "detail"
+    },
+    "approval_jobs.apply_03": {
+      "p0": "decision",
+      "p1": "detail"
+    },
+    "approval_jobs.apply_04": {
+      "p0": "decision",
+      "p1": "detail"
+    },
+    "approval_jobs.apply_05": {},
+    "approval_jobs.apply_06": {
+      "p0": "detail"
+    },
+    "approval_jobs.apply_07": {
+      "p0": "await run_action(workflow, ADMIN, ref['on_approve_action'], True)"
+    },
+    "approval_jobs.apply_08": {
+      "p0": "f'{n}'",
+      "p1": "f'{name}'",
+      "p2": "f'{question}'",
+      "p3": "f'{origin}'",
+      "p4": "f'{result}'"
+    },
+    "approval_jobs.tick_01": {
+      "p0": "f'{n}'"
+    },
+    "approval_jobs.tick_02": {
+      "p0": "question"
+    },
+    "approval_jobs.tick_03": {
+      "p0": "f'{n}'",
+      "p1": "f'{type(error).__name__}'"
+    },
+    "approval_jobs.tick_04": {
+      "p0": "f'{n}'",
+      "p1": "f'{str(error)}'"
+    },
+    "special_inquiries.deliver_01": {
+      "p0": "f'{name}'",
+      "p1": "f'{n}'"
+    },
+    "special_inquiries.deliver_02": {
+      "p0": "f'{name}'",
+      "p1": "f'{week}'",
+      "p2": "f'{n}'",
+      "p3": "f'{question}'"
+    },
+    "special_inquiries.deliver_03": {
+      "p0": "json.loads(default[0])['说明']"
+    },
+    "special_inquiries.deliver_04": {
+      "p0": "f'{name}'",
+      "p1": "f'{n}'",
+      "p2": "f'{name}'"
+    },
+    "special_inquiries.deliver_05": {
+      "p0": "f'{name}'",
+      "p1": "f'{n}'",
+      "p2": "'发送失败' if code else '发送未获确认'",
+      "p3": "str(error)"
+    },
+    "special_inquiries.deliver_06": {
+      "p0": "f'{name}'",
+      "p1": "f'{n}'"
+    },
+    "special_inquiries.deliver_07": {
+      "p0": "f'{name}'",
+      "p1": "f'{n}'"
+    },
+    "special_inquiries.handle_01": {},
+    "special_inquiries.handle_02": {
+      "p0": "'\\n'.join(results)"
+    },
+    "special_inquiries.handle_03": {
+      "p0": "'\\n'.join(results)"
+    },
+    "special_inquiries.handle_04": {},
+    "special_inquiries.handle_05": {
+      "p0": "f'{n}'",
+      "p1": "f'{speaker}'",
+      "p2": "f'{text}'",
+      "p3": "continuation"
+    },
+    "special_inquiries.handle_06": {
+      "p0": "f'{n}'",
+      "p1": "f'{speaker}'",
+      "p2": "f'{row[5]}'",
+      "p3": "f'{text}'",
+      "p4": "f'{summary}'",
+      "p5": "f'{progress}'",
+      "p6": "f'{stale}'"
+    },
+    "special_inquiries.handle_07": {
+      "p0": "'\\n'.join(continuations)"
+    },
+    "special_inquiries.handle_08": {},
+    "late_submission_delivery.tick_01": {
+      "p0": "f'{number}'"
+    },
+    "late_submission_delivery.tick_02": {},
+    "late_submission_delivery.tick_03": {},
+    "review_changes.propose_01": {},
+    "review_changes.propose_02": {},
+    "review_changes.propose_03": {},
+    "review_changes.propose_04": {},
+    "review_changes.propose_05": {},
+    "review_changes.propose_06": {
+      "p0": "f\"{original.get('名称', key)}\"",
+      "p1": "f'{details}'",
+      "p2": "f\"{original.get('本次授权') or '未登记'}\"",
+      "p3": "str(item.get('冲突说明') or _message('review_changes.propose_04'))",
+      "p4": "str(item.get('核对方向') or _message('review_changes.propose_05'))",
+      "p5": "next_step"
+    },
+    "review_changes.propose_07": {},
+    "review_changes.propose_08": {
+      "p0": "str(result['待澄清'])"
+    },
+    "post_publication.propose_01": {},
+    "post_publication.propose_02": {},
+    "post_publication.propose_03": {},
+    "post_publication.propose_04": {},
+    "post_publication.propose_05": {},
+    "post_publication.propose_06": {},
+    "post_publication.propose_07": {
+      "p0": "f'{n}'",
+      "p1": "f\"{p['会议名称']}\"",
+      "p2": "f\"{p['申请人ID']}\"",
+      "p3": "f'{identity}'",
+      "p4": "'\\n'.join((k + '：' + str(old.get(k) or '未填写') + ' → ' + str(v) for k, v in clean.items()))"
+    },
+    "post_publication.propose_08": {
+      "p0": "f'{parent_action}'"
+    },
+    "post_publication.propose_09": {
+      "p0": "description"
+    },
+    "post_publication.propose_10": {
+      "p0": "'、'.join(map(str, sorted(older)))"
+    },
+    "post_publication.propose_11": {},
+    "sync_journal.copy_reviewers_01": {
+      "p0": "f'{week}'",
+      "p1": "f'{revision}'"
+    },
+    "publication_calendar.sync_01": {},
+    "publication_calendar.sync_02": {},
+    "publication_calendar.sync_03": {},
+    "publication_calendar.sync_04": {
+      "p0": "f'{completed}'"
+    },
+    "publication_calendar.sync_05": {
+      "p0": "f'{expired}'"
+    },
+    "publication_calendar.sync_06": {
+      "p0": "'；'.join(pending)"
+    },
+    "publication_calendar.tick_01": {
+      "p0": "result"
+    },
+    "publication_calendar.tick_02": {},
+    "operations_automation.reminder_01": {},
+    "operations_automation.digest_01": {
+      "p0": "f\"{row['事项内容']}\"",
+      "p1": "f\"{row.get('责任人') or '待确认'}\""
+    },
+    "operations_automation.digest_02": {
+      "p0": "progress"
+    },
+    "operations_automation.digest_03": {
+      "p0": "label",
+      "p1": "str(row.get('截止日期') or '待确认')",
+      "p2": "_message('operations_automation.digest_02', p0=progress) if changed_progress else ''"
+    },
+    "operations_automation.digest_04": {
+      "p0": "f'{today}'",
+      "p1": "f'{len(rows)}'"
+    },
+    "operations_automation.digest_05": {
+      "p0": "f'{week}'",
+      "p1": "f'{monday + timedelta(days=6)}'"
+    },
+    "operations_automation.digest_06": {},
+    "operations_automation.digest_07": {
+      "p0": "f'{title}'",
+      "p1": "f'{len(items)}'",
+      "p2": "'\\n'.join(items) or '无'"
+    },
+    "operations_automation.digest_08": {},
+    "operations_automation.handle_01": {},
+    "operations_automation.handle_02": {},
+    "operations_automation.handle_03": {},
+    "operations_automation.handle_04": {
+      "p0": "str(result.get('转述', ''))"
+    },
+    "operations_automation.handle_05": {
+      "p0": "f'{row[1]}'",
+      "p1": "f'{summary}'"
+    },
+    "operations_automation.handle_06": {
+      "requester": "原指示人，管理员或审批人乙"
+    },
+    "operations_automation.handle_07": {},
+    "operations_automation.handle_08": {
+      "p0": "str(name or '责任人')"
+    },
+    "operations_automation.handle_09": {},
+    "operations_automation.handle_10": {
+      "p0": "kind"
+    },
+    "operations_automation.handle_11": {
+      "p0": "_message('operations_automation.handle_09') if kind == '催办' else _message('operations_automation.handle_10', p0=kind)",
+      "p1": "str(action.get('转述') or text)",
+      "requester": "本次实际指示人，管理员或审批人乙"
+    },
+    "operations_automation.handle_12": {},
+    "operations_automation.handle_13": {
+      "p0": "str(name)"
+    },
+    "operations_migration.notice_01": {
+      "p0": "new.get('url', '')"
+    },
+    "operations_migration.notice_02": {
+      "p0": "new.get('url', '')"
+    },
+    "operations_migration.notice_03": {
+      "p0": "detail"
+    },
+    "meeting_query_reply.day_text_01": {
+      "p0": "f'{day.month}'",
+      "p1": "f'{day.day}'",
+      "p2": "'一二三四五六日'[day.weekday()]"
+    },
+    "meeting_query_reply.record_lines_01": {
+      "p0": "str(name)"
+    },
+    "meeting_query_reply.record_lines_02": {
+      "p0": "timing or '待补充'"
+    },
+    "meeting_query_reply.record_lines_03": {
+      "p0": "str(people or '待补充')"
+    },
+    "meeting_query_reply.record_lines_04": {
+      "p0": "str(owner or '待确认')"
+    },
+    "meeting_query_reply.record_lines_05": {
+      "p0": "str(place)"
+    },
+    "meeting_query_reply.record_lines_06": {},
+    "meeting_query_reply.record_lines_07": {
+      "p0": "'正式已公布' if record.get('_formal') else _message('meeting_query_reply.record_lines_06') if not timing or not people else '草稿，尚未正式公布'"
+    },
+    "meeting_query_reply.record_lines_08": {
+      "p0": "'；核心资料仍待补齐' if not timing or not people else ''"
+    },
+    "meeting_query_reply.record_lines_09": {},
+    "meeting_query_reply.record_lines_10": {},
+    "meeting_query_reply.record_lines_11": {
+      "p0": "_message('meeting_query_reply.record_lines_09') if record.get('日期') else _message('meeting_query_reply.record_lines_10')"
+    },
+    "meeting_query_reply.record_lines_12": {},
+    "meeting_query_reply.record_lines_13": {
+      "p0": "record['排期处理说明']"
+    },
+    "meeting_query_reply.record_lines_14": {},
+    "meeting_query_reply.record_lines_15": {},
+    "meeting_query_reply.record_lines_16": {},
+    "meeting_query_reply.record_lines_17": {},
+    "meeting_query_reply.record_lines_18": {
+      "p0": "_message('meeting_query_reply.record_lines_17') if '迟报' in str(record['阶段']) else '等待管理员核对'"
+    },
+    "meeting_query_reply.record_lines_19": {
+      "p0": "'、'.join(dict.fromkeys((fields.get(k, '会议信息') for k in changes)))"
+    },
+    "meeting_query_reply.record_lines_20": {
+      "p0": "str(record['同步说明'])"
+    },
+    "meeting_query_reply.record_lines_21": {
+      "p0": "str(record['线上参会人'])"
+    },
+    "meeting_query_reply.record_lines_22": {
+      "p0": "str(record['备注'])"
+    },
+    "meeting_query_reply.records_reply_01": {
+      "p0": "f'{monday.year}'",
+      "p1": "f'{monday.month}'",
+      "p2": "f'{monday.day}'"
+    },
+    "meeting_query_reply.records_reply_02": {
+      "p0": "label"
+    },
+    "meeting_query_reply.records_reply_03": {
+      "p0": "label"
+    },
+    "meeting_query_reply.records_reply_04": {
+      "p0": "f'{len(records)}'"
+    },
+    "meeting_query_reply.records_reply_05": {},
+    "meeting_query_reply.records_reply_06": {
+      "p0": "_message('meeting_query_reply.records_reply_05') if published else '尚未正式公布'"
+    },
+    "meeting_query_reply.records_reply_07": {},
+    "meeting_lifecycle.confirm_01": {},
+    "meeting_lifecycle.confirm_02": {
+      "p0": "name",
+      "p1": "'、'.join(missing(p))"
+    },
+    "meeting_lifecycle.confirm_03": {
+      "p0": "name"
+    },
+    "meeting_lifecycle.confirm_04": {},
+    "meeting_lifecycle.confirm_05": {},
+    "meeting_lifecycle.confirm_06": {
+      "p0": "'、'.join((p.get('名称') for _, p in targets))",
+      "p1": "result"
+    },
+    "native_calendar.prepare_01": {},
+    "native_calendar.prepare_02": {},
+    "native_calendar.prepare_03": {},
+    "native_calendar.prepare_04": {
+      "p0": "row['名称']"
+    },
+    "native_calendar.prepare_05": {
+      "p0": "str(row['名称'])",
+      "p1": "'、'.join(unknown)"
+    },
+    "native_calendar.prepare_06": {
+      "p0": "row['名称']"
+    },
+    "native_calendar.prepare_07": {
+      "p0": "str(meeting.get('负责人') or '待确认')"
+    },
+    "native_calendar.prepare_08": {
+      "p0": "'、'.join(extra_names)"
+    },
+    "native_calendar.prepare_09": {
+      "p0": "'；'.join(scope['display_only'])"
+    },
+    "native_calendar.prepare_10": {
+      "p0": "f'{n}'",
+      "p1": "f\"{row['名称']}\"",
+      "p2": "f\"{payload['begin_time']}\"",
+      "p3": "f\"{payload['end_time']}\"",
+      "p4": "f'{len(ids)}'",
+      "p5": "'、'.join(scope['names'])",
+      "p6": "_message('native_calendar.prepare_08', p0='、'.join(extra_names)) if extra_names else ''",
+      "p7": "_message('native_calendar.prepare_09', p0='；'.join(scope['display_only'])) if scope['display_only'] else ''"
+    },
+    "native_calendar.sync_meeting_01": {},
+    "native_calendar.sync_meeting_02": {},
+    "native_calendar.sync_meeting_03": {},
+    "native_calendar.sync_meeting_04": {},
+    "native_calendar.sync_meeting_05": {},
+    "native_calendar.sync_meeting_06": {},
+    "native_calendar.sync_meeting_07": {},
+    "native_calendar.sync_meeting_08": {
+      "p0": "'、'.join(unknown)"
+    },
+    "meeting_intake_control.prompt_01": {
+      "p0": "week"
+    },
+    "meeting_intake_control.prompt_02": {
+      "p0": "str(r['名称'] or '未命名会议')",
+      "p1": "str(p.get('预期开会时间') or '待补充')",
+      "p2": "str(people)",
+      "p3": "str(p.get('负责人') or '待确认')",
+      "p4": "'、'.join(missing)"
+    },
+    "meeting_intake_control.prompt_03": {},
+    "meeting_intake_control.prompt_04": {
+      "p0": "str(r['名称'])"
+    },
+    "meeting_intake_control.prompt_05": {
+      "p0": "str(r['名称'])"
+    },
+    "schedule_preview_flow.admit_01": {
+      "p0": "str(f.get('会议名称'))"
+    },
+    "schedule_preview_flow.admit_02": {
+      "p0": "str(f.get('会议名称') or '未命名会议')",
+      "p1": "'、'.join((k for k in ('会议名称', '预期开会时间', '必选参会人') if not f.get(k)))"
+    },
+    "schedule_preview_flow.admit_03": {
+      "p0": "str(f.get('会议名称'))"
+    },
+    "approval_jobs.default_result_01": {},
+    "approval_jobs.default_result_02": {},
+    "operations_followup.scope": {
+      "title": "本次动作或真实任务资料，字段名见正文",
+      "item_id": "本次动作或真实任务资料，字段名见正文",
+      "owner": "本次动作或真实任务资料，字段名见正文",
+      "deadline": "本次动作或真实任务资料，字段名见正文"
+    },
+    "operations_followup.check_question": {
+      "requester": "本次动作或真实任务资料，字段名见正文",
+      "summary": "本次动作或真实任务资料，字段名见正文"
+    },
+    "operations_followup.sent": {
+      "title": "本次动作或真实任务资料，字段名见正文",
+      "kind": "本次动作或真实任务资料，字段名见正文"
+    },
+    "operations_followup.answered": {
+      "title": "本次动作或真实任务资料，字段名见正文",
+      "kind": "本次动作或真实任务资料，字段名见正文"
+    },
+    "operations_followup.waiting": {
+      "title": "本次动作或真实任务资料，字段名见正文",
+      "kind": "本次动作或真实任务资料，字段名见正文"
+    },
+    "operations_followup.condition_failed": {
+      "title": "本次动作或真实任务资料，字段名见正文",
+      "kind": "本次动作或真实任务资料，字段名见正文"
+    },
+    "operations_followup.unknown": {
+      "title": "本次动作或真实任务资料，字段名见正文",
+      "kind": "本次动作或真实任务资料，字段名见正文"
+    },
+    "operations_followup.queued": {
+      "title": "本次动作或真实任务资料，字段名见正文",
+      "kind": "本次动作或真实任务资料，字段名见正文"
+    },
+    "operations_followup.expired": {
+      "title": "本次动作或真实任务资料，字段名见正文",
+      "kind": "本次动作或真实任务资料，字段名见正文"
+    },
+    "operations_followup.invalid": {},
+    "operations_followup.invalid_dependency": {
+      "title": "本次动作或真实任务资料，字段名见正文"
+    },
+    "operations_followup.owner_conflict": {
+      "title": "本次动作或真实任务资料，字段名见正文"
+    },
+    "operations_followup.too_many": {},
+    "operations_followup.clarify": {
+      "detail": "本次动作或真实任务资料，字段名见正文"
+    },
+    "operations_followup.feedback": {
+      "item_id": "本次动作或真实任务资料，字段名见正文",
+      "kind": "本次动作或真实任务资料，字段名见正文",
+      "summary": "本次动作或真实任务资料，字段名见正文"
+    },
+    "operations_followup.reply_summary": {
+      "kind": "本次动作或真实任务资料，字段名见正文",
+      "summary": "本次动作或真实任务资料，字段名见正文"
+    },
+    "operations_followup.feedback_unknown": {},
+    "operations_followup.reply_duplicate": {},
+    "operations_followup.background_saved": {},
+    "operations_followup.message_conflict": {},
+    "operations_followup.scope_changed": {
+      "title": "本次动作或真实任务资料，字段名见正文",
+      "kind": "本次动作或真实任务资料，字段名见正文"
+    },
+    "operations_report.header": {
+      "sent_date": "实际统计值或处理阶段；按正文参数名",
+      "unfinished": "实际统计值或处理阶段；按正文参数名",
+      "updated": "实际统计值或处理阶段；按正文参数名",
+      "overdue": "实际统计值或处理阶段；按正文参数名",
+      "period": "实际统计值或处理阶段；按正文参数名",
+      "followup_no_progress": "实际统计值或处理阶段；按正文参数名"
+    },
+    "operations_report.ports_heading": {},
+    "operations_report.port_line": {
+      "port": "实际统计值或处理阶段；按正文参数名",
+      "count": "实际统计值或处理阶段；按正文参数名"
+    },
+    "operations_report.overdue_heading": {},
+    "operations_report.overdue_line": {
+      "number": "实际统计值或处理阶段；按正文参数名",
+      "content": "实际统计值或处理阶段；按正文参数名",
+      "owner": "实际统计值或处理阶段；按正文参数名",
+      "deadline": "实际统计值或处理阶段；按正文参数名"
+    },
+    "operations_report.missing_port": {},
+    "operations_report.no_baseline": {},
+    "operations_report.status_note": {
+      "paused": "实际统计值或处理阶段；按正文参数名",
+      "unknown": "实际统计值或处理阶段；按正文参数名"
+    },
+    "operations_report.undated_note": {
+      "count": "实际统计值或处理阶段；按正文参数名"
+    },
+    "operations_report.year_note": {
+      "year": "实际统计值或处理阶段；按正文参数名"
+    },
+    "meeting_query_scope.intent_heading": {},
+    "meeting_query_scope.intent_heading_partial": {
+      "count": "实际统计值或处理阶段；按正文参数名"
+    },
+    "meeting_query_scope.intent_line": {
+      "topic": "实际统计值或处理阶段；按正文参数名",
+      "person": "实际统计值或处理阶段；按正文参数名",
+      "status": "实际统计值或处理阶段；按正文参数名"
+    },
+    "meeting_query_scope.person": {
+      "name": "实际统计值或处理阶段；按正文参数名"
+    },
+    "meeting_query_scope.status_open": {},
+    "meeting_query_scope.status_closed": {},
+    "meeting_query_scope.status_changed": {},
+    "meeting_query_scope.status_pending": {},
+    "meeting_query_scope.status_unknown": {},
+    "meeting_query_scope.registered": {},
+    "meeting_query_scope.withdrawn": {},
+    "meeting_query_scope.unregistered": {},
+    "meeting_query_scope.registration": {
+      "detail": "实际统计值或处理阶段；按正文参数名"
+    },
+    "meeting_query_scope.original_reply": {
+      "reply": "实际统计值或处理阶段；按正文参数名"
+    },
+    "meeting_query_scope.bu_summary": {
+      "concrete": "实际统计值或处理阶段；按正文参数名",
+      "pending": "实际统计值或处理阶段；按正文参数名"
+    },
+    "operations_query.already_replied": {},
+    "operations_query.pending": {},
+    "operations_query.invalid_week": {},
+    "operations_query.refresh_stage": {},
+    "operations_query.render_stage": {},
+    "operations_query.failed": {
+      "stage": "实际统计值或处理阶段；按正文参数名"
+    }
+  }
+}

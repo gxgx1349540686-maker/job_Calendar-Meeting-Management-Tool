@@ -1,0 +1,10 @@
+{
+  "announcement_01": "\n**{p0}｜{p1}月{p2}日（周{p3}）{p4}—{p5}**",
+  "announcement_02": "地点：{p0}",
+  "announcement_03": "负责人：{p0}",
+  "announcement_04": "参会人：{p0}",
+  "announcement_05": "线上参会：{p0}",
+  "announcement_06": "议题：{p0}",
+  "announcement_07": "\n已取消会议：{p0}",
+  "announcement_08": "\n会议日程图见下方，请相关参会人按时参加。"
+}
